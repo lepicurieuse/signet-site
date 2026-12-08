@@ -220,7 +220,7 @@ function migrate(d){
   d.books??=[];d.sales??=[];d.moves??=[];d.orders??=[];d.cart??=[];d.recv??={supplier:'',lines:[]};d.inv??=null;d.seq??=1;d.sessions??=[];d.session??=null;d.cartTarif??='';d.receipts??=[];d.returns??=[];d.retDraft??={supplier:'',ref:'',lines:[]};d.depositors??={};d.settlements??=[];
   d.settings=Object.assign({shopName:'Librairie du Public',address:'',vatNo:'',vat:6,maxDiscount:5,lowStock:2,
     categories:['Théâtre','Romans','Essais','Poésie','Jeunesse','BD','Arts & beaux-livres','Revues','Papeterie'],
-    footer:'Merci et bonne lecture !',officeMin:3,officeMax:12,tarifs:[{name:'Artiste',pct:5},{name:'Personnel du théâtre',pct:5}],
+    footer:'Merci et bonne lecture !',officeMin:3,officeMax:12,tarifs:[{name:'Artiste',pct:5},{name:'Personnel',pct:5}],
     acc:{sales6:'700000',sales21:'700100',sales0:'700200',vat6:'451060',vat21:'451210',
       pay:{'Espèces':'570000','Bancontact':'580000','Carte de crédit':'580100','Chèque-livre / bon':'580200','Virement':'550000'},journal:'VEN'}
   },d.settings||{});
@@ -394,7 +394,7 @@ function openBook(book,prefill={},onSaved){
     <div><label>Seuil d'alerte</label><input name="min" type="number" value="${esc(b.min)}" placeholder="défaut : ${S().lowStock}"></div>
     <div><label>Emplacement</label><input name="location" value="${esc(b.location)}" placeholder="Table 2, vitrine…"></div>
     <div><label>Fournisseur / distributeur</label><input name="supplier" list="dls" value="${esc(b.supplier)}"><datalist id="dls">${sups.map(c=>`<option value="${esc(c)}">`).join('')}</datalist></div>
-    <div><label>Spectacle lié</label><input name="show" value="${esc(b.show)}" placeholder="pour mise en avant"></div>
+    <div><label>Mise en avant (rencontre, salon, nouveauté…)</label><input name="show" value="${esc(b.show)}" placeholder="pour mise en avant"></div>
     <div style="align-self:end;padding-bottom:9px"><label class="inline"><input type="checkbox" name="depot" ${b.depot?'checked':''}> En dépôt (consignation)</label></div>
     <div class="full"><label>Image de couverture (URL)</label><input name="cover" value="${esc(b.cover)}"></div>
     <div class="full"><label>Notes</label><textarea name="notes" rows="2">${esc(b.notes)}</textarea></div>
@@ -617,7 +617,7 @@ function drawRush(){if(view!=='rush')return;const se=curSession();
   $('#rtarifs').innerHTML=`<button class="btn ${db.cartTarif?'':'sel'}" data-tf="">Normal</button>${(S().tarifs||[]).map(t=>`<button class="btn ${db.cartTarif===t.name?'sel':''}" data-tf="${esc(t.name)}">${esc(t.name)} −${t.pct}%</button>`).join('')}`;
   $$('#rtarifs [data-tf]').forEach(b=>b.onclick=()=>{setTarif(b.dataset.tf);$('#rscan').focus()});
   const tiles=rushTiles();
-  $('#rtiles').innerHTML=tiles.length?tiles.map(b=>`<button class="rtile" data-id="${b.id}"><b>${esc(b.title)}</b><span>${esc(b.author||'')}</span><em>${eur(b.price)}</em></button>`).join(''):'<div class="muted">Astuce : indiquez « Spectacle lié » sur les fiches des textes du soir pour avoir ici de grosses touches.</div>';
+  $('#rtiles').innerHTML=tiles.length?tiles.map(b=>`<button class="rtile" data-id="${b.id}"><b>${esc(b.title)}</b><span>${esc(b.author||'')}</span><em>${eur(b.price)}</em></button>`).join(''):'<div class="muted">Astuce : remplissez « Mise en avant » sur les fiches des livres du moment (rencontre, salon, nouveauté) pour avoir ici de grosses touches.</div>';
   $$('.rtile').forEach(t=>t.onclick=()=>{rushAfter('');addToCart(byId(t.dataset.id));$('#rscan').focus()});
   $('#rcart').innerHTML=db.cart.length?db.cart.map(l=>`<div class="rline ${l.unknown?'unk':''}" data-rk="${l.key}"><span class="rq">${l.qty>1?'×'+l.qty:'1'}</span><span class="rt">${esc(l.title)}${l.unknown?` <small>${esc(l.isbn)}</small>`:''}${l.disc?` <small>−${l.disc}%</small>`:''}</span>
      ${l.unknown||!l.price?`<input data-f="price" inputmode="decimal" placeholder="prix" value="${l.price?dec(l.price):''}">`:`<span class="rl">${eur(lineTotal(l))}</span>`}
@@ -651,7 +651,7 @@ function openSession(then){
   const d=modal('Ouverture de caisse',`<p class="muted">Comptez le fond de caisse avant la première vente : nombre de billets et de pièces.</p>
     ${exp!=null?`<p>Fond laissé à la dernière clôture (${fdt(prev.closedAt)}) : <b>${eur(exp)}</b></p>`:''}
     ${countGrid()}<div id="odiff" style="margin-top:8px;text-align:right"></div>
-    <div class="f2" style="margin-top:14px"><div><label>Ouvert par</label><input id="who" value="${esc(LS.getItem('lp-who')||'')}"></div><div><label>Spectacle / événement (facultatif)</label><input id="evt" list="dlev" placeholder="pour les tuiles du mode rush"><datalist id="dlev">${[...new Set(db.books.map(b=>b.show).filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join('')}</datalist></div></div>`,
+    <div class="f2" style="margin-top:14px"><div><label>Ouvert par</label><input id="who" value="${esc(LS.getItem('lp-who')||'')}"></div><div><label>Événement du jour (facultatif)</label><input id="evt" list="dlev" placeholder="pour les tuiles du mode rush"><datalist id="dlev">${[...new Set(db.books.map(b=>b.show).filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join('')}</datalist></div></div>`,
     [{label:'Annuler'},{label:'Ouvrir la caisse',cls:'ok',onClick:()=>{if(curSession())return;const{t,c}=upd();const who=$('#who',d).value.trim();LS.setItem('lp-who',who);
       if(exp!=null&&Math.abs(t-exp)>=0.005&&!d.dataset.ok){d.dataset.ok=1;toast('Le fond compté ne correspond pas à la dernière clôture. Recomptez, ou cliquez à nouveau pour ouvrir quand même.','err');return false}
       const se={id:uid(),no:(db.sessions.at(-1)?.no||0)+1,openedAt:Date.now(),openCounts:c,openTotal:t,openExpected:exp??null,openedBy:who,event:$('#evt',d).value.trim(),moves:[]};
@@ -753,7 +753,7 @@ views.stock=()=>{
   main.innerHTML=`<h1>Stock<span class="right"><button class="btn" id="imp">Importer CSV</button><button class="btn" id="exp">Exporter CSV</button><button class="btn" id="reord">Liste à recommander</button><button class="btn primary" id="nb">+ Nouveau livre</button></span></h1>
   <div class="card" style="margin-bottom:14px"><div class="row" style="flex-wrap:nowrap"><div class="scanbox"><span class="ico"></span><input id="scan" placeholder="Scannez pour ouvrir une fiche, ou filtrez par titre, auteur, éditeur…" value="${esc(stF.q)}"></div><button class="btn big" id="cam">Caméra</button></div>
   <div class="row" style="margin-top:10px"><select id="fc" style="width:auto"><option value="">Tous les rayons</option>${cats.map(c=>`<option ${c===stF.cat?'selected':''}>${esc(c)}</option>`).join('')}</select>
-   <select id="fs" style="width:auto">${[['','Tous les états'],['low','À recommander'],['out','En rupture'],['in','En stock'],['depot','En dépôt'],['show','Liés à un spectacle']].map(([v,t])=>`<option value="${v}" ${v===stF.st?'selected':''}>${t}</option>`).join('')}</select>
+   <select id="fs" style="width:auto">${[['','Tous les états'],['low','À recommander'],['out','En rupture'],['in','En stock'],['depot','En dépôt'],['show','Mis en avant']].map(([v,t])=>`<option value="${v}" ${v===stF.st?'selected':''}>${t}</option>`).join('')}</select>
    <select id="so" style="width:auto">${[['title','Tri : titre'],['author','Tri : auteur'],['stock','Tri : stock'],['sold','Tri : meilleures ventes'],['created','Tri : derniers ajoutés']].map(([v,t])=>`<option value="${v}" ${v===stF.sort?'selected':''}>${t}</option>`).join('')}</select>
    <span class="muted small" id="cnt" style="margin-left:auto"></span></div></div>
   <div class="card" id="list"></div>`;

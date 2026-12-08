@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Signet — un logiciel de caisse pour les librairies</title>
-<meta name="description" content="Signet, logiciel de caisse et de stock écrit à Bruxelles pour la librairie du Théâtre Le Public. Un projet de L'Épicurieuse.">
+<meta name="description" content="Signet, logiciel de caisse et de stock pour les librairies indépendantes, avec un mode rush pour les jours de foule. Écrit à Bruxelles, un projet de L'Épicurieuse.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M9 2h14v28l-7-6-7 6z' fill='%23e0603a'/%3E%3C/svg%3E">
 <style>
 :root{--creme:#fbf6ec;--indigo:#2e2a6b;--orange:#e0603a;--vert:#2f6f6a;--sable:#f1e3c8;--encre:#1f1d33;--gris:#6b6878;
@@ -106,7 +106,7 @@ ul.tirets li::before{content:"—";position:absolute;left:0;color:var(--orange)}
 <div class="ouverture">
   <div>
     <h1>La caisse de la librairie, <em>sans</em> faire la file.</h1>
-    <p>Signet est un logiciel de caisse et de stock écrit à Bruxelles, d'abord pour la librairie du Théâtre Le Public. On scanne le livre, on encaisse, et le soir la caisse est comptée.</p>
+    <p>Signet est un logiciel de caisse et de stock pour les librairies indépendantes, écrit à Bruxelles. On scanne le livre, on encaisse, et le soir la caisse est comptée. Les jours de foule, le mode rush fait passer la file.</p>
     <p class="deux"><a class="bouton" href="app/">Accéder à Signet</a> <a class="lien" href="essai/">ou l'essayer avec des livres d'exemple</a></p>
   </div>
   <!-- une étagère : quelques dos de livres et un signet qui dépasse -->
@@ -155,8 +155,8 @@ ul.tirets li::before{content:"—";position:absolute;left:0;color:var(--orange)}
 <main class="col">
 
 <section id="logiciel">
-  <h2><small>i · Le logiciel</small>Deux rythmes, un seul comptoir</h2>
-  <p>Au Public, la librairie vit à deux vitesses. Pendant la journée, on reçoit les cartons, on range, on conseille. Le soir, à l'entracte et à la sortie de salle, tout le monde arrive en même temps au comptoir, et il faut encaisser vite sans se tromper dans la monnaie.</p>
+  <h2><small>i · Le logiciel</small>Les jours calmes et les jours de foule</h2>
+  <p>Une librairie vit à deux vitesses. La plupart du temps, on reçoit les cartons, on range, on conseille. Et puis il y a les jours où tout le monde arrive en même temps : une rencontre avec une autrice, un salon, la rentrée scolaire, les fêtes de fin d'année. Il faut alors encaisser vite, sans se tromper dans la monnaie.</p>
   <p>Signet a été écrit pour ces deux moments. Le nom vient du ruban qu'on glisse entre deux pages pour retrouver l'endroit où l'on s'était arrêté.</p>
 
   <dl class="fonctions">
@@ -164,12 +164,12 @@ ul.tirets li::before{content:"—";position:absolute;left:0;color:var(--orange)}
     <div><dt>La journée</dt><dd>Le fond de caisse est compté à l'ouverture et à la fermeture. S'il manque quelque chose, Signet le dit tout de suite. Ticket Z en fin de journée.</dd></div>
     <div><dt>Le stock</dt><dd>Fiches livres, réceptions, réservations des clients, inventaire à la douchette, alerte quand un titre s'épuise.</dd></div>
     <div><dt>Retours &amp; dépôts</dt><dd>Ce qui peut repartir chez le distributeur, avec son bon de retour. Les livres en dépôt, la commission et le décompte pour chaque déposant.</dd></div>
-    <div><dt>Les remises</dt><dd>Tarifs pour les artistes ou le personnel, avec un rappel du prix unique du livre.</dd></div>
+    <div><dt>Les remises</dt><dd>Vous créez vos propres tarifs, avec le nom et le pourcentage de votre choix : personnel, fidélité, collectivités, artistes… Signet rappelle la limite du prix unique du livre.</dd></div>
     <div><dt>Les comptes</dt><dd>Exports pour le comptable : journal des ventes, TVA à 6 % et 21 %, écritures au plan comptable belge, valeur du stock.</dd></div>
   </dl>
 
   <div class="rush">
-    <b>Le mode rush, pour l'entracte.</b> De grandes touches pour les livres du spectacle du soir. On scanne, puis on tape <kbd>B</kbd> pour Bancontact ou <kbd>E</kbd> pour espèces. Le client tend un billet de 20 : on tape <kbd>20</kbd> puis <kbd>E</kbd>, et la monnaie à rendre s'affiche en grand.
+    <b>Le mode rush, pour les jours de foule.</b> Un écran tout simple, avec de grandes touches pour les livres du moment : celui de l'autrice qui dédicace, la nouveauté que tout le monde demande. On scanne, puis on tape <kbd>B</kbd> pour Bancontact ou <kbd>E</kbd> pour espèces. Le client tend un billet de 20 : on tape <kbd>20</kbd> puis <kbd>E</kbd>, et la monnaie à rendre s'affiche en grand.
   </div>
 
   <h2 style="font-size:30px;margin-top:50px">Ce qu'il ne fait pas</h2>
