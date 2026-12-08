@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Signet — la caisse des librairies indépendantes</title>
+<meta name="description" content="Signet : caisse, stock, scan des codes-barres, retours, dépôts et exports comptables. Un logiciel simple pour les librairies indépendantes, conçu à Bruxelles par L'Épicurieuse.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M9 2h14v28l-7-6-7 6z' fill='%23c8453c'/%3E%3C/svg%3E">
+<style>
+:root{--paper:#f3ede1;--page:#fbf8f2;--ink:#2b2520;--muted:#6f655a;--line:#d8ccb8;--accent:#7b2331;--ribbon:#c8453c;--green:#2f4a3b;
+--serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;--sans:"Gill Sans","Gill Sans MT",Seravek,Calibri,"Trebuchet MS",sans-serif}
+*{box-sizing:border-box}
+html{background:var(--paper)}
+body{margin:0;color:var(--ink);font:18px/1.6 var(--serif)}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:0 28px}
+header.top{border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;height:68px}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink);font-size:26px;letter-spacing:.02em}
+.brand svg{width:18px;height:30px}
+nav.top a{font:15px var(--sans);letter-spacing:.04em;color:var(--ink);text-decoration:none;margin-left:22px}
+nav.top a:hover{color:var(--accent)}
+.hero{padding:72px 0 56px;border-bottom:1px solid var(--line)}
+.kicker{font:13px var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin:0 0 18px}
+h1{font-weight:normal;font-size:clamp(34px,5.4vw,56px);line-height:1.08;margin:0 0 22px;max-width:16em}
+h1 em{color:var(--accent)}
+.lead{font-size:21px;max-width:36em;margin:0 0 34px;color:#3d352e}
+.btn{display:inline-block;font:16px var(--sans);letter-spacing:.03em;padding:13px 22px;border:1px solid var(--ink);border-radius:3px;text-decoration:none;color:var(--ink);background:var(--page);margin:0 12px 12px 0}
+.btn.main{background:var(--ink);color:var(--page)}
+.btn:hover{border-color:var(--accent);color:var(--accent)}.btn.main:hover{background:var(--accent);color:#fff}
+.small{font:14px var(--sans);color:var(--muted)}
+section{padding:64px 0;border-bottom:1px solid var(--line)}
+h2{font-weight:normal;font-size:32px;margin:0 0 8px}
+.num{font:13px var(--sans);letter-spacing:.18em;color:var(--ribbon);text-transform:uppercase;margin:0 0 10px}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:34px 40px;margin-top:34px}
+.cols h3{font-weight:normal;font-size:21px;margin:0 0 6px;padding-top:12px;border-top:2px solid var(--ink)}
+.cols p{margin:0;font-size:16.5px;color:#3d352e}
+.page{background:var(--page);border:1px solid var(--line);padding:38px 42px;box-shadow:0 1px 0 var(--line),0 6px 0 -3px var(--page),0 6px 0 -2px var(--line)}
+.two{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:start}
+blockquote{margin:0;font-size:22px;line-height:1.45;font-style:italic;border-left:3px solid var(--ribbon);padding-left:22px}
+ul.plain{list-style:none;padding:0;margin:18px 0 0}
+ul.plain li{padding:9px 0;border-bottom:1px dotted var(--line);font-size:17px}
+ul.plain li:last-child{border:0}
+.contact{text-align:center}
+.contact .mail{font-size:clamp(24px,4vw,34px);text-decoration:none;border-bottom:1px solid var(--line)}
+footer{padding:34px 0 50px;font:14px var(--sans);color:var(--muted)}
+footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+@media(max-width:780px){.cols{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}nav.top a:not(.cta){display:none}}
+@media(max-width:520px){body{font-size:17px}.cols{grid-template-columns:1fr}.page{padding:26px 22px}.hero{padding:48px 0 40px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="#"><svg viewBox="0 0 18 30" aria-hidden="true"><path d="M0 0h18v30l-9-7.5L0 30z" fill="#c8453c"/></svg>Signet</a>
+  <nav class="top"><a href="#outil">Le logiciel</a><a href="#pourquoi">Pourquoi</a><a href="#contact">Contact</a><a class="cta" href="essai/">Essayer</a></nav>
+</div></header>
+
+<main>
+<div class="hero"><div class="wrap">
+  <p class="kicker">Caisse &amp; stock pour librairies indépendantes</p>
+  <h1>Un logiciel de librairie qui <em>se fait oublier</em> derrière le comptoir.</h1>
+  <p class="lead">Signet tient la caisse, le stock et les comptes d'une librairie, sans formation ni jargon. On scanne le livre, on encaisse, et le soir la caisse est comptée.</p>
+  <a class="btn main" href="essai/">Essayer la version d'essai</a><a class="btn" href="#contact">Nous écrire</a>
+  <p class="small">Rien à installer et aucune inscription. L'essai fonctionne dans votre navigateur, avec des livres d'exemple, et rien n'est envoyé.</p>
+</div></div>
+
+<section id="outil"><div class="wrap">
+  <p class="num">Le logiciel</p>
+  <h2>Tout ce qu'il faut au comptoir, rien de plus</h2>
+  <div class="cols">
+    <div><h3>La caisse</h3><p>Scan des codes-barres (douchette ou caméra), espèces, Bancontact, chèque-livre, paiement en deux fois. Ticket de caisse imprimé.</p></div>
+    <div><h3>Le mode rush</h3><p>Pour l'entracte et la sortie de salle : de grosses touches pour les livres du soir. B encaisse en Bancontact, E en espèces, et la monnaie à rendre s'affiche.</p></div>
+    <div><h3>La journée</h3><p>Fond de caisse compté à l'ouverture et à la fermeture, contrôle des tickets du terminal de paiement, écart signalé tout de suite, ticket Z.</p></div>
+    <div><h3>Le stock</h3><p>Fiches livres, réception des commandes, inventaire au scanner, alertes de stock bas, réservations des clients.</p></div>
+    <div><h3>Retours &amp; dépôts</h3><p>Suggestions de retours selon l'office, bons de retour imprimables, livres en dépôt avec commission et décompte pour chaque déposant.</p></div>
+    <div><h3>La comptabilité</h3><p>Exports pour le comptable : journal des ventes, TVA 6 % et 21 %, écritures prêtes au plan comptable belge, valorisation du stock.</p></div>
+  </div>
+  <p class="small" style="margin-top:34px">Remises par tarif (artistes, personnel…) avec rappel du prix unique du livre. Sauvegardes automatiques dans un dossier de votre choix.</p>
+</div></section>
+
+<section id="pourquoi"><div class="wrap two">
+  <div>
+    <p class="num">Pourquoi Signet</p>
+    <h2>Né dans une librairie de théâtre</h2>
+    <p>Signet a été conçu pour la librairie du Théâtre Le Public, à Bruxelles : un comptoir calme en journée, puis une file de spectateurs à l'entracte. Il fallait un outil qui ne ralentisse personne dans les moments chargés et qui reste clair pour les comptes.</p>
+    <p>C'est un projet de <b>L'Épicurieuse</b>. Ce que Signet rapporte finance des projets artistiques et le soutien aux autrices et aux auteurs.</p>
+  </div>
+  <div class="page">
+    <blockquote>Une librairie, ce sont des livres et des gens. Le logiciel doit tenir les comptes sans prendre la place des deux.</blockquote>
+    <ul class="plain">
+      <li>Pensé pour la Belgique : TVA, Bancontact, plan comptable</li>
+      <li>La caisse tourne même sans internet</li>
+      <li>Vos données restent dans votre librairie</li>
+    </ul>
+  </div>
+</div></section>
+
+<section id="contact" class="contact"><div class="wrap">
+  <p class="num">Contact</p>
+  <h2>Vous tenez une librairie ?</h2>
+  <p>Essayez Signet, puis écrivez-nous : questions, remarques, envie de l'utiliser chez vous.</p>
+  <p><a class="mail" href="mailto:info@signet-librairie.be">info@signet-librairie.be</a></p>
+  <p style="margin-top:30px"><a class="btn main" href="essai/">Ouvrir la version d'essai</a></p>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <span>Signet · un projet de L'Épicurieuse · Bruxelles</span>
+  <span><a href="mailto:info@signet-librairie.be">info@signet-librairie.be</a></span>
+</div></footer>
+</body>
+</html>
