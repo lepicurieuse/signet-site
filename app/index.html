@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Signet — caisse et stock pour librairies</title>
+<style>
+:root{
+  --paper:#f3ede1;--page:#fbf8f2;--ink:#2b2520;--muted:#7d7266;--line:#d8ccb8;--rule:#2b2520;
+  --accent:#7b2331;--accent-soft:#f3e3e2;--green:#2f4a3b;--ok:#3d6b4f;--ok-soft:#e5ede4;--warn:#8a5a12;--warn-soft:#f6ead2;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --sans:"Gill Sans","Gill Sans MT",Seravek,Calibri,"Trebuchet MS",sans-serif;
+  --radius:3px}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 var(--sans);background:var(--paper);color:var(--ink);display:flex;height:100vh;overflow:hidden;
+  background-image:radial-gradient(rgba(120,95,60,.05) 1px,transparent 1px);background-size:4px 4px}
+nav{width:220px;background:var(--green);color:#efe8d8;display:flex;flex-direction:column;padding:26px 0 16px;flex-shrink:0;border-right:4px double #1d2e25}
+nav .brand{font-family:var(--serif);padding:0 22px 22px;margin-bottom:10px;border-bottom:1px solid rgba(239,232,216,.25)}
+nav .brand .lbl{display:block;font:11px var(--sans);letter-spacing:.2em;text-transform:uppercase;color:#cdbf9f;margin-top:6px}
+nav .brand b{display:inline-block;position:relative;padding-right:24px;font-size:34px;font-weight:400;font-style:italic;line-height:1;color:#fbf6ea}
+nav .brand .ribbon{position:absolute;left:104px;top:-6px;width:11px;height:44px;background:#c8453c;clip-path:polygon(0 0,100% 0,100% 100%,50% 80%,0 100%)}
+nav .brand small{font-family:var(--serif)!important;font-style:italic;font-size:15px!important;color:#efe8d8!important}
+nav .brand small{display:block;font-family:var(--sans);font-size:12px;color:#b9ad92;margin-top:8px;letter-spacing:.04em}
+nav button{all:unset;cursor:pointer;padding:9px 22px;display:flex;align-items:baseline;gap:10px;font-family:var(--serif);font-size:18px;color:#e9e1cf;border-left:3px solid transparent}
+nav button .n{font-size:12px;color:#a99d82;width:16px;font-variant-numeric:oldstyle-nums}
+nav button:hover{background:rgba(255,255,255,.05);color:#fff}
+nav button.active{background:var(--page);color:var(--ink);border-left-color:var(--accent)}
+nav button.active .n{color:var(--accent)}
+nav .badge{margin-left:auto;background:var(--accent);color:#fff;border-radius:2px;padding:0 6px;font:600 12px/18px var(--sans)}
+nav .spacer{flex:1}
+nav .foot{font-size:12px;color:#b9ad92;padding:12px 22px 0;line-height:1.6;border-top:1px solid rgba(239,232,216,.2)}
+main{flex:1;overflow:auto;padding:30px 40px 70px}
+h1{font:400 34px/1.1 var(--serif);margin:0 0 22px;padding-bottom:12px;border-bottom:2px solid var(--rule);display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap}
+h1 .right{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;font:16px var(--sans)}
+h1 .muted{font-family:var(--sans)}
+h2{font:600 13px var(--sans);letter-spacing:.14em;text-transform:uppercase;margin:0 0 12px;padding-bottom:6px;border-bottom:1px solid var(--line);color:var(--ink)}
+.card{background:var(--page);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;box-shadow:0 1px 0 rgba(60,40,20,.06)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.grid{display:grid;gap:18px}
+input,select,textarea{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:2px;background:#fffdf8;color:inherit;width:100%}
+input[type=checkbox]{width:auto;accent-color:var(--accent)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+label{font-size:12px;color:var(--muted);display:block;margin-bottom:4px;letter-spacing:.1em;text-transform:uppercase}
+label.inline{display:flex;gap:8px;align-items:center;text-transform:none;font-size:15px;color:var(--ink);letter-spacing:0}
+.btn{font:inherit;font-size:15px;cursor:pointer;border:1px solid var(--ink);background:transparent;padding:7px 14px;border-radius:2px;white-space:nowrap;color:var(--ink)}
+.btn:hover{background:var(--ink);color:var(--page)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:#5e1924}
+.btn.ok{background:var(--green);border-color:var(--green);color:#fff}
+.btn.ok:hover{background:#1d2e25}
+.btn.big{padding:12px 18px;font-size:17px}
+.btn.sm{padding:3px 9px;font-size:13px}
+.btn.ghost{border-color:transparent}
+.btn.ghost:hover{background:transparent;color:var(--accent)}
+.btn.danger{color:var(--accent);border-color:var(--accent)}
+.btn.danger:hover{background:var(--accent);color:#fff}
+.btn:disabled{opacity:.4;cursor:not-allowed;background:transparent;color:var(--ink)}
+.btn.ok:disabled{background:var(--green);color:#fff}
+table{width:100%;border-collapse:collapse}
+th{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);text-align:left;padding:6px 8px;border-bottom:1px solid var(--ink);font-weight:600}
+td{padding:9px 8px;border-bottom:1px dotted var(--line);vertical-align:middle}
+td b{font-family:var(--serif);font-weight:600;font-size:16.5px}
+tr.click:hover td{background:#f5efe2;cursor:pointer}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:0 6px;font-size:12px;font-weight:600;border:1px solid var(--line);border-radius:2px;color:var(--muted)}
+.pill.low{color:var(--warn);border-color:#e0c690;background:var(--warn-soft)}
+.pill.out{color:var(--accent);border-color:#e2b8b8;background:var(--accent-soft)}
+.pill.ok{color:var(--ok);border-color:transparent;background:transparent;font-size:14px}
+.pill.tag{font-style:italic;font-family:var(--serif);font-weight:400;font-size:13px}
+.muted{color:var(--muted)}
+.small{font-size:13.5px}
+.scanbox{position:relative;flex:1}
+.scanbox input{font:20px var(--serif);padding:12px 14px 12px 54px;border:1px solid var(--ink);background:#fffdf8}
+.scanbox input::placeholder{font-style:italic;color:#a3978a}
+.scanbox .ico{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:28px;height:20px;
+  background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 4px,var(--ink) 4px 5px,transparent 5px 7px,var(--ink) 7px 10px,transparent 10px 11px);opacity:.75}
+.pos{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+.total{font:400 46px/1.05 var(--serif);font-variant-numeric:lining-nums tabular-nums}
+.cover{width:34px;height:50px;object-fit:cover;display:block;background:linear-gradient(90deg,#d9cdb6 0 3px,#e8dfcd 3px);box-shadow:1px 1px 0 rgba(0,0,0,.12)}
+.qty{display:inline-flex;align-items:center;gap:4px}
+.qty button{width:24px;height:24px;border-radius:2px;border:1px solid var(--line);background:transparent;cursor:pointer;font:16px var(--sans);color:var(--ink)}
+.qty button:hover{border-color:var(--ink)}
+.empty{text-align:center;color:var(--muted);padding:40px 10px;font:italic 19px/1.5 var(--serif)}
+.empty .small{font-size:15px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:0;margin-bottom:22px;border-top:2px solid var(--rule);border-bottom:1px solid var(--rule)}
+.kpis .card{background:transparent;border:0;border-right:1px solid var(--line);border-radius:0;box-shadow:none;padding:12px 16px}
+.kpis .card:last-child{border-right:0}
+.kpi .v{font:400 28px/1.2 var(--serif);font-variant-numeric:lining-nums tabular-nums}
+.kpi .l{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.12em}
+dialog{border:1px solid var(--ink);border-radius:2px;padding:0;width:min(760px,94vw);box-shadow:6px 6px 0 rgba(43,37,32,.18);background:var(--page);color:var(--ink)}
+dialog::backdrop{background:rgba(43,37,32,.4)}
+dialog .hd{padding:14px 22px;border-bottom:2px solid var(--rule);display:flex;align-items:center;font:400 24px var(--serif)}
+dialog .bd{padding:18px 22px;max-height:72vh;overflow:auto}
+dialog .ft{padding:12px 22px;border-top:1px solid var(--line);display:flex;gap:10px;justify-content:flex-end}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.f3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.full{grid-column:1/-1}
+.card{min-width:0}#cartBox,#list,#rl,#il,#rep .card{overflow-x:auto}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:6px;z-index:9999;align-items:center}
+.t{background:var(--ink);color:var(--page);padding:9px 18px;border-radius:2px;font-size:15px;animation:in .2s}
+.t.err{background:var(--accent)}.t.ok{background:var(--green)}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+.pay{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.pay .btn{border-color:var(--line)}
+.pay .btn.sel{background:var(--ink);color:var(--page);border-color:var(--ink)}
+.bars{display:flex;align-items:flex-end;gap:3px;height:150px;padding-top:10px;border-bottom:1px solid var(--ink)}
+.bars div{flex:1;background:var(--green);min-height:1px;position:relative;opacity:.8}
+.bars div:hover{opacity:1;background:var(--accent)}
+.bars div:hover::after{content:attr(data-t);position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--page);font-size:12px;padding:3px 7px;white-space:nowrap;margin-bottom:4px;z-index:2}
+video{width:100%;background:#000;max-height:50vh}
+.warn{background:var(--warn-soft);color:var(--warn);padding:8px 12px;border-left:3px solid var(--warn);font-size:14px}
+.info{background:transparent;color:var(--ink);padding:2px 0 2px 14px;border-left:3px solid var(--accent);font:italic 16.5px/1.5 var(--serif)}
+.info a{color:var(--accent)}
+.sugg{border:1px solid var(--ink);border-top:0;margin-top:-1px;background:#fffdf8}
+.sugg div{padding:8px 12px;cursor:pointer;display:flex;gap:12px;align-items:center;border-bottom:1px dotted var(--line)}
+.sugg div:last-child{border-bottom:0}
+.sugg div:hover,.sugg div.hl{background:#f3ead8}
+.kbd{font:11px var(--sans);border:1px solid currentColor;border-radius:2px;padding:0 4px;opacity:.8}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+details summary{cursor:pointer}
+code{font-size:13px;background:#efe7d6;padding:1px 4px}
+@media(max-width:1100px){.two{grid-template-columns:1fr}.pos{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){nav{width:150px}nav .n,nav .foot,nav .brand small{display:none}nav .brand{padding:0 16px 16px}nav .brand b{font-size:21px}nav button{padding:8px 16px;font-size:16px}main{padding:18px 20px}.f3{grid-template-columns:1fr 1fr}.card .row[style*="nowrap"]{flex-wrap:wrap!important}h1{font-size:28px}}
+.cgrid{display:grid;grid-template-columns:1fr 1fr;gap:4px 22px}
+.cd{display:grid;grid-template-columns:64px 80px 1fr;align-items:center;gap:8px;margin:0;text-transform:none;letter-spacing:0;font-size:15px;color:var(--ink)}
+.cd span{text-align:right;font-family:var(--serif)}.cd input{padding:5px 8px;text-align:right}.cd em{font-style:normal;color:var(--muted);font-size:13px;text-align:right}
+.ctot{margin-top:10px;font:400 20px var(--serif);text-align:right}
+.check{display:grid;grid-template-columns:1fr auto;gap:4px 18px;font-size:15px}.check .num{font-variant-numeric:tabular-nums}
+.check .sum{border-top:1px solid var(--ink);padding-top:4px;font-weight:600}
+.diff0{color:var(--ok);font-weight:600}.diffx{color:var(--accent);font-weight:700}
+.tarifs{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.tarifs .btn.sel{background:var(--accent);border-color:var(--accent);color:#fff}
+.bigstate{font:400 26px var(--serif)}
+.alarm{position:fixed;top:0;left:0;right:0;z-index:10000;background:var(--accent);color:#fff;padding:10px 20px;font-size:15px;text-align:center}
+body.rush nav{display:none}
+body.rush{background:#16130f;color:#f3ead8}
+body.rush main{padding:16px 22px 18px;display:flex;flex-direction:column;gap:12px;height:100%;overflow:hidden}
+body.rush .btn{color:#f3ead8;border-color:#5b5146}body.rush .btn:hover{background:#f3ead8;color:#16130f}
+body.rush .btn.sel{background:#f3ead8;color:#16130f;border-color:#f3ead8}
+body.rush .kbd{opacity:.7}
+.rtop{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.rtop .rtitle{font:400 26px var(--serif);font-style:italic}.rtop #rquit{margin-left:auto}
+.rtop .tarifs .btn{font-size:17px;padding:8px 14px}
+.rflash{background:#e3b341;color:#16130f;padding:8px 14px;font-size:18px;font-weight:600}
+.rtiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.rtile{all:unset;cursor:pointer;background:#2a241d;border:1px solid #4a4036;padding:12px 14px;display:flex;flex-direction:column;gap:2px;min-height:78px}
+.rtile:hover,.rtile:active{background:#3b3127;border-color:#f3ead8}
+.rtile b{font:400 21px/1.15 var(--serif)}.rtile span{font-size:14px;color:#b8aa92}.rtile em{font-style:normal;font-size:19px;margin-top:auto;color:#e3b341}
+.rscan input{font:24px var(--serif);background:#0f0d0a;color:#f3ead8;border:2px solid #5b5146;padding:12px 16px}
+.rscan input:focus{border-color:#e3b341;box-shadow:none}
+.rmid{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,34%);gap:18px;min-height:0}
+#rcart{overflow:auto;border-top:1px solid #4a4036}
+.rline{display:grid;grid-template-columns:70px 1fr auto auto;align-items:center;gap:14px;padding:10px 4px;border-bottom:1px solid #2f2922}
+.rline .rq{font:400 34px var(--serif);color:#e3b341;text-align:center}.rline .rt{font:400 24px/1.2 var(--serif)}.rline small{font:14px var(--sans);color:#b8aa92}
+.rline .rl{font-size:24px;font-variant-numeric:tabular-nums}.rline input{width:120px;font-size:22px;text-align:right;background:#0f0d0a;color:#fff;border:2px solid #e3b341}
+.rline.unk .rt{color:#e3b341}
+.rbtn button{width:48px;height:48px;font-size:26px;background:transparent;color:#f3ead8;border:1px solid #5b5146;margin-left:4px;cursor:pointer}
+.rempty{font:italic 22px var(--serif);color:#8d8170;padding:24px 4px}
+.rright{display:flex;flex-direction:column;gap:14px}
+.rtot{font:400 68px/1 var(--serif);text-align:right;font-variant-numeric:tabular-nums}.rtot small{display:block;font:16px var(--sans);color:#b8aa92}
+.rchange{background:#e3b341;color:#16130f;padding:16px;font-size:24px;text-align:center}.rchange b{display:block;font:400 54px var(--serif)}
+.rdone{background:#2f4a3b;color:#fff;padding:16px;font-size:24px;text-align:center}
+.rpay{display:grid;grid-template-columns:2fr 2fr 1fr;gap:12px}
+.rpay .btn{font-size:30px;padding:22px;font-family:var(--serif)}
+.rpay .rp1{background:#2c4a6e;border-color:#2c4a6e;color:#fff}.rpay .rp2{background:#2f4a3b;border-color:#2f4a3b;color:#fff}
+.rpay .btn:disabled{opacity:.35;background:#2a241d;color:#8d8170;border-color:#2a241d}
+#cartOld:not([hidden]){display:flex}[hidden]{display:none!important}
+.demobar{position:fixed;top:0;left:0;right:0;z-index:50;background:#e3b341;color:#16130f;font-size:14px;padding:6px 16px;text-align:center}.demobar a{color:#16130f;font-weight:600}
+body.demo{padding-top:32px}
+</style>
+</head>
+<body>
+<nav id="nav">
+  <div class="brand"><b>Signet<i class="ribbon"></i></b><span class="lbl">caisse · stock · comptes</span><small id="shopSub"></small></div>
+  <button data-v="caisse"><span class="n">i</span><span class="lbl">Caisse</span></button>
+  <button data-v="rush" style="color:#e3b341"><span class="n">★</span><span class="lbl">Mode rush</span></button>
+  <button data-v="journee"><span class="n">ii</span><span class="lbl">Caisse du jour</span><span class="badge" id="bSess" hidden></span></button>
+  <button data-v="stock"><span class="n">iii</span><span class="lbl">Stock</span><span class="badge" id="bStock" hidden></span></button>
+  <button data-v="reception"><span class="n">iv</span><span class="lbl">Réception</span></button>
+  <button data-v="retours"><span class="n">v</span><span class="lbl">Retours</span><span class="badge" id="bRet" hidden></span></button>
+  <button data-v="depots"><span class="n">vi</span><span class="lbl">Dépôts</span></button>
+  <button data-v="inventaire"><span class="n">vii</span><span class="lbl">Inventaire</span></button>
+  <button data-v="reservations"><span class="n">viii</span><span class="lbl">Réservations</span><span class="badge" id="bRes" hidden></span></button>
+  <button data-v="rapports"><span class="n">ix</span><span class="lbl">Rapports</span></button>
+  <button data-v="compta"><span class="n">x</span><span class="lbl">Comptabilité</span></button>
+  <button data-v="reglages"><span class="n">xi</span><span class="lbl">Réglages</span></button>
+  <div class="spacer"></div>
+  <div class="foot"><div id="sessFoot" style="margin-bottom:8px;color:#efe8d8"></div>La douchette fonctionne partout.<br><span class="kbd">F2</span> chercher · <span class="kbd">F9</span> encaisser</div>
+</nav>
+<main id="main"></main>
+<div id="toast"></div>
+
+<script>
+/* ============ Données ============ */
+const LS=(()=>{try{localStorage.setItem("_t","1");localStorage.removeItem("_t");return localStorage}catch(e){const m={};return{mem:true,getItem:k=>m[k]??null,setItem:(k,v)=>{m[k]=String(v)},removeItem:k=>{delete m[k]}}}})();
+const DEMO=false;
+const KEY=DEMO?'signet-demo-v1':'librairie-du-public-v1';
+const PAYS=['Espèces','Bancontact','Carte de crédit','Chèque-livre / bon','Virement'];
+const RESA=['À commander','Commandé','Arrivé – à prévenir','Prévenu','Retiré','Annulé'];
+let db=null; // chargé au démarrage par boot()
+/* ---- Stockage : IndexedDB (grande capacité), copie de secours dans localStorage ---- */
+let idb=null,store='localStorage',persisted=false,backupDir=null,dirty=false;
+const hasFS='showDirectoryPicker' in window;
+function idbOpen(){return new Promise((ok,ko)=>{if(!window.indexedDB)return ko(new Error('IndexedDB absent'));const r=indexedDB.open(DEMO?'signet-demo':'librairie-du-public',1);
+  r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error);r.onblocked=()=>ko(new Error('bloqué'))})}
+const idbGet=k=>new Promise((ok,ko)=>{const r=idb.transaction('kv').objectStore('kv').get(k);r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error)});
+const idbPut=(k,v)=>new Promise((ok,ko)=>{const t=idb.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>ok();t.onerror=t.onabort=()=>ko(t.error||new Error('écriture annulée'))});
+async function boot(){
+  let j=null;
+  try{idb=await idbOpen();j=await idbGet('db');store='IndexedDB'}catch(e){idb=null}
+  const fromLS=!j;if(!j)j=LS.getItem(KEY); // reprise des données de l'ancienne version
+  try{db=migrate(j?JSON.parse(j):{})}catch(e){db=migrate({});alarm('<b>Les données enregistrées sont illisibles.</b> Restaurez la dernière sauvegarde (Réglages).')}
+  if(idb&&fromLS&&j)save();
+  if(!idb&&LS.mem)store='mémoire';
+  if(store==='mémoire')alarm('<b>Ce navigateur n\'enregistre rien</b> (navigation privée ?) : tout sera perdu à la fermeture. Ouvrez le logiciel dans Chrome normal.');
+  try{persisted=!!(await navigator.storage?.persist?.())}catch(e){}
+  try{if(idb)backupDir=(await idbGet('backupDir'))||null}catch(e){}
+  try{const bc=new BroadcastChannel(DEMO?'signet-demo':'librairie-du-public');const warn=()=>alarm('<b>Le logiciel est ouvert deux fois</b> (autre onglet ou fenêtre). Fermez-en un : sinon des ventes peuvent être écrasées.');
+    bc.onmessage=e=>{if(e.data==='ping'){bc.postMessage('pong');warn()}else if(e.data==='pong')warn()};bc.postMessage('ping')}catch(e){}
+}
+function migrate(d){
+  d.books??=[];d.sales??=[];d.moves??=[];d.orders??=[];d.cart??=[];d.recv??={supplier:'',lines:[]};d.inv??=null;d.seq??=1;d.sessions??=[];d.session??=null;d.cartTarif??='';d.receipts??=[];d.returns??=[];d.retDraft??={supplier:'',ref:'',lines:[]};d.depositors??={};d.settlements??=[];
+  d.settings=Object.assign({shopName:'Librairie du Public',address:'',vatNo:'',vat:6,maxDiscount:5,lowStock:2,
+    categories:['Théâtre','Romans','Essais','Poésie','Jeunesse','BD','Arts & beaux-livres','Revues','Papeterie'],
+    footer:'Merci et bonne lecture !',officeMin:3,officeMax:12,tarifs:[{name:'Artiste',pct:5},{name:'Personnel du théâtre',pct:5}],
+    acc:{sales6:'700000',sales21:'700100',sales0:'700200',vat6:'451060',vat21:'451210',
+      pay:{'Espèces':'570000','Bancontact':'580000','Carte de crédit':'580100','Chèque-livre / bon':'580200','Virement':'550000'},journal:'VEN'}
+  },d.settings||{});
+  return d}
+function save(){const j=JSON.stringify(db);dirty=true;
+  if(idb){idbPut('db',j).catch(e=>storageAlarm(e?.message||'écriture refusée'));
+    try{LS.setItem(KEY,j)}catch(e){try{LS.removeItem(KEY)}catch(_){}} } // copie de secours, abandonnée si trop grosse
+  else{try{LS.setItem(KEY,j)}catch(e){storageAlarm(e.message)}}
+  badges()}
+function alarm(html){let a=$('#alarm');if(!a){a=document.createElement('div');a.id='alarm';a.className='alarm';document.body.prepend(a)}
+  if(!a.innerHTML.includes(html))a.innerHTML+=(a.innerHTML?'<br>':'')+html+' <button class="btn sm" style="color:#fff;border-color:#fff;margin-left:8px" onclick="this.parentNode.remove()">OK</button>'}
+function storageAlarm(msg){alarm(`<b>Attention : les données ne sont plus enregistrées</b> (${esc(msg)}). Téléchargez tout de suite une sauvegarde (Réglages) et ne fermez pas cette page.`)}
+/* ---- Sauvegarde automatique dans un dossier (clé USB, Dropbox, iCloud…) ---- */
+async function pickBackupDir(){if(!hasFS)return toast('Ce navigateur ne permet pas de choisir un dossier : utilisez Chrome ou Edge','err');
+  try{const h=await window.showDirectoryPicker({id:'librairie-sauvegardes',mode:'readwrite'});backupDir=h;if(idb)await idbPut('backupDir',h);
+    if(await autoBackup('dossier choisi'))toast('Sauvegarde automatique activée dans « '+h.name+' »','ok');if(view==='reglages')go('reglages')}
+  catch(e){if(e.name!=='AbortError')toast('Impossible : '+e.message,'err')}}
+async function backupPermission(ask){if(!backupDir)return false;const o={mode:'readwrite'};
+  let p=await backupDir.queryPermission(o);if(p!=='granted'&&ask)p=await backupDir.requestPermission(o);return p==='granted'}
+async function autoBackup(reason,ask=false){
+  if(!backupDir)return false;let ok=false;try{ok=await backupPermission(ask)}catch(e){}
+  if(!ok)return false;
+  const json=JSON.stringify(db);
+  try{for(const name of[`signet-sauvegarde-${dkey(Date.now())}.json`,'signet-sauvegarde-DERNIERE.json']){const fh=await backupDir.getFileHandle(name,{create:true});const w=await fh.createWritable();await w.write(json);await w.close()}
+    LS.setItem('lp-lastbk',Date.now());LS.setItem('lp-lastauto',Date.now()+'|'+reason);dirty=false;return true}
+  catch(e){toast('Sauvegarde automatique impossible : '+e.message,'err');return false}}
+setInterval(()=>{if(dirty&&db)autoBackup('toutes les 10 minutes')},10*60*1000);
+function downloadBackup(){download(`signet-sauvegarde-${dkey(Date.now())}.json`,JSON.stringify(db),'application/json');LS.setItem('lp-lastbk',Date.now())}
+const S=()=>db.settings;
+
+/* ============ Utilitaires ============ */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const r2=n=>Math.round((+n+Number.EPSILON)*100)/100;
+const eur=n=>new Intl.NumberFormat('fr-BE',{style:'currency',currency:'EUR'}).format(n||0);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dkey=d=>{const x=new Date(d);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+const fdt=d=>new Date(d).toLocaleString('fr-BE',{dateStyle:'short',timeStyle:'short'});
+const fd=d=>new Date(d).toLocaleDateString('fr-BE');
+const num=v=>{const n=parseFloat(String(v??'').replace(',','.'));return isNaN(n)?0:n};
+const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+function toast(m,c=''){const e=document.createElement('div');e.className='t '+c;e.textContent=m;$('#toast').append(e);setTimeout(()=>e.remove(),c==='err'?4500:2600)}
+let actx;function beep(bad){try{actx??=new AudioContext();const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=bad?220:1400;g.gain.value=.08;o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+(bad?.25:.07))}catch(e){}}
+
+/* ISBN / codes-barres */
+function isbn10to13(i){const b='978'+i.slice(0,9);let s=0;for(let k=0;k<12;k++)s+=(+b[k])*(k%2?3:1);return b+((10-s%10)%10)}
+function normCode(s){let c=String(s||'').toUpperCase().replace(/[^0-9X]/g,'');
+  if(c.length===10&&/^\d{9}[\dX]$/.test(c))c=isbn10to13(c);
+  if((c.length===18||c.length===15)&&/^97[89]/.test(c))c=c.slice(0,13); // code add-on prix
+  return c}
+const isCode=s=>/^[\dXx\- ]{8,}$/.test(String(s).trim());
+const byCode=c=>db.books.find(b=>b.isbn===c);
+const byId=id=>db.books.find(b=>b.id===id);
+function search(q,lim=8){q=norm(q).trim();if(!q)return[];const w=q.split(/\s+/);
+  return db.books.filter(b=>{const h=norm([b.title,b.author,b.publisher,b.isbn,b.category,b.show].join(' '));return w.every(x=>h.includes(x))}).slice(0,lim)}
+function stockPill(b){const m=b.min??S().lowStock;if(b.stock<=0)return`<span class="pill out">${b.stock}</span>`;if(b.stock<=m)return`<span class="pill low">${b.stock}</span>`;return`<span class="pill ok">${b.stock}</span>`}
+function coverImg(b,cls='cover'){return b.cover?`<img class="${cls}" src="${esc(b.cover)}" onerror="this.style.visibility='hidden'" loading="lazy">`:`<div class="${cls}"></div>`}
+function move(bookId,delta,reason){const b=byId(bookId);if(!b)return;b.stock=(+b.stock||0)+delta;db.moves.push({date:Date.now(),bookId,delta,reason,after:b.stock})}
+
+async function lookupISBN(isbn){
+  const o={};
+  try{const r=await fetch('https://www.googleapis.com/books/v1/volumes?q=isbn:'+isbn);const j=await r.json();const it=j.items?.[0];const v=it?.volumeInfo;
+    if(v){o.title=v.title+(v.subtitle?' — '+v.subtitle:'');o.author=(v.authors||[]).join(', ');o.publisher=v.publisher||'';o.year=(v.publishedDate||'').slice(0,4);
+      if(v.imageLinks?.thumbnail)o.cover=v.imageLinks.thumbnail.replace('http:','https:');
+      const p=it.saleInfo?.listPrice;if(p&&p.currencyCode==='EUR')o.price=p.amount}}catch(e){}
+  if(!o.title){try{const r=await fetch(`https://openlibrary.org/api/books?bibkeys=ISBN:${isbn}&format=json&jscmd=data`);const j=await r.json();const v=j['ISBN:'+isbn];
+    if(v){o.title=v.title+(v.subtitle?' — '+v.subtitle:'');o.author=(v.authors||[]).map(a=>a.name).join(', ');o.publisher=(v.publishers||[]).map(p=>p.name).join(', ');o.year=(v.publish_date||'').match(/\d{4}/)?.[0]||'';if(v.cover?.medium)o.cover=v.cover.medium}}catch(e){}}
+  return o}
+
+/* Fichiers */
+function download(name,content,type='text/csv;charset=utf-8'){const b=new Blob([type.startsWith('text/csv')?'﻿'+content:content],{type});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+const dec=n=>(Math.round(n*100)/100).toFixed(2).replace('.',',');  // décimale belge pour Excel
+function csv(rows){return rows.map(r=>r.map(v=>{v=v??'';v=typeof v==='number'?(Number.isInteger(v)?String(v):dec(v)):String(v);return/[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(';')).join('\r\n')}
+function parseCSV(t){const sep=(t.split('\n')[0].match(/;/g)||[]).length>=(t.split('\n')[0].match(/,/g)||[]).length?';':',';const rows=[];let row=[],f='',q=false;
+  for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===sep){row.push(f);f=''}else if(c==='\n'){row.push(f.replace(/\r$/,''));rows.push(row);row=[];f=''}else f+=c}
+  if(f||row.length){row.push(f);rows.push(row)}return rows.filter(r=>r.some(x=>x.trim()))}
+function printHTML(html){const f=document.createElement('iframe');f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.append(f);
+  const d=f.contentDocument;d.open();d.write(`<html><head><meta charset="utf-8"><style>body{font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;width:72mm;margin:0 auto;color:#000;background:#fff}h3{text-align:center;margin:4px 0;font-size:15px}.c{text-align:center}.r{display:flex;justify-content:space-between;gap:8px}.b{font-weight:bold}hr{border:0;border-top:1px dashed #000;margin:6px 0}@page{size:80mm auto;margin:3mm}</style></head><body>${html}</body></html>`);d.close();
+  setTimeout(()=>{f.contentWindow.focus();f.contentWindow.print();setTimeout(()=>f.remove(),2000)},250)}
+
+/* Fenêtres */
+function modal(title,body,buttons=[],opts={}){
+  const d=document.createElement('dialog');if(opts.wide)d.style.width='min(980px,96vw)';
+  d.innerHTML=`<div class="hd">${title}<button class="btn ghost" style="margin-left:auto" data-x>✕</button></div><div class="bd">${body}</div>${buttons.length?'<div class="ft"></div>':''}`;
+  const close=()=>{d.close();d.remove();opts.onClose?.();refocus()};
+  buttons.forEach(b=>{const e=document.createElement('button');e.className='btn '+(b.cls||'');e.textContent=b.label;if(b.left)e.style.marginRight='auto';
+    e.onclick=async()=>{const r=b.onClick?await b.onClick(d):undefined;if(r!==false)close()};d.querySelector('.ft').append(e)});
+  d.querySelector('[data-x]').onclick=close;d.addEventListener('cancel',e=>{e.preventDefault();close()});
+  document.body.append(d);d.showModal();d.closeIt=close;return d}
+function confirmBox(msg,ok,label='Confirmer',cls='primary'){modal('Confirmation',`<p>${msg}</p>`,[{label:'Annuler'},{label,cls,onClick:ok}])}
+
+/* Caméra */
+async function cameraScan(onCode){
+  const d=modal('Scanner avec la caméra',`<video playsinline muted></video><p class="muted small" id="camMsg">Présentez le code-barres (EAN/ISBN) devant la caméra…</p>`,[],{onClose:stop});
+  const video=$('video',d);let stream,raf,zx,done=false;
+  function stop(){done=true;cancelAnimationFrame(raf);stream?.getTracks().forEach(t=>t.stop());zx?.reset?.()}
+  const hit=c=>{if(done)return;stop();d.closeIt();onCode(c)};
+  try{
+    if('BarcodeDetector' in window){
+      stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});video.srcObject=stream;await video.play();
+      const det=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','code_128']});
+      const loop=async()=>{if(done)return;try{const r=await det.detect(video);if(r[0])return hit(r[0].rawValue)}catch(e){}raf=requestAnimationFrame(loop)};loop();
+    }else{
+      $('#camMsg',d).textContent='Chargement du lecteur…';
+      if(!window.ZXing)await new Promise((ok,ko)=>{const s=document.createElement('script');s.src='https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js';s.onload=ok;s.onerror=ko;document.head.append(s)});
+      zx=new ZXing.BrowserMultiFormatReader();$('#camMsg',d).textContent='Présentez le code-barres devant la caméra…';
+      zx.decodeFromVideoDevice(null,video,(res)=>{if(res)hit(res.getText())});
+    }
+  }catch(e){$('#camMsg',d).innerHTML='<span class="warn">Caméra indisponible ('+esc(e.message||e)+'). Utilisez une douchette USB ou tapez le code.</span>'}
+}
+
+/* ============ Navigation & scanner global ============ */
+let view='caisse',onScan=null;
+const main=$('#main');
+function go(v){view=v;onScan=null;document.body.classList.toggle('rush',v==='rush');$$('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.v===v));views[v]();badges();refocus()}
+$$('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
+function refocus(){if(document.querySelector('dialog[open]'))return;const s=$('#scan');if(s&&document.activeElement?.tagName!=='INPUT'&&document.activeElement?.tagName!=='SELECT'&&document.activeElement?.tagName!=='TEXTAREA')s.focus()}
+function badges(){const low=db.books.filter(b=>b.stock<=(b.min??S().lowStock)).length;const res=db.orders.filter(o=>o.status==='Arrivé – à prévenir').length;
+  const bs=$('#bStock'),br=$('#bRes');{const now=Date.now(),soon=(db.receipts||[]).length?officeLines().filter(o=>now>=o.from&&o.until-now<30*864e5&&now<o.until).length:0,bt=$('#bRet');if(bt){bt.hidden=!soon;bt.textContent=soon;bt.title=soon+' office(s) à retourner avant 30 jours'}}bs.hidden=!low;bs.textContent=low;bs.title=low+' livre(s) à recommander';br.hidden=!res;br.textContent=res;br.title=res+' client(s) à prévenir';
+  {const se=curSession(),bs=$('#bSess');bs.hidden=!!se;bs.textContent='fermée';$('#sessFoot').innerHTML=se?'Caisse ouverte depuis '+new Date(se.openedAt).toLocaleTimeString('fr-BE',{hour:'2-digit',minute:'2-digit'}):'<b>Caisse fermée</b>'}
+  $('#shopSub').textContent=S().shopName}
+let kb='',kt=0;
+document.addEventListener('keydown',e=>{
+  if(e.key==='F2'){e.preventDefault();$('#scan')?.focus();$('#scan')?.select();return}
+  if(e.key==='F9'&&view==='caisse'&&!document.querySelector('dialog[open]')){e.preventDefault();checkout();return}
+  if(view==='rush'&&!document.querySelector('dialog[open]')&&!e.target.matches('input,textarea,select')){if(e.key==='Escape'){go('caisse');return}if(/^[bBeE]$/.test(e.key)&&db.cart.length){e.preventDefault();rushPay(/[bB]/.test(e.key)?'Bancontact':'Espèces');return}}
+  if(document.querySelector('dialog[open]'))return;
+  if(e.target.matches('input,textarea,select'))return;
+  const now=Date.now();if(now-kt>100)kb='';kt=now;
+  if(e.key==='Enter'){if(kb.length>=8&&onScan){e.preventDefault();onScan(kb)}kb='';return}
+  if(/^[0-9Xx]$/.test(e.key))kb+=e.key;
+});
+function scanInput(handler,{suggest}={}){ // lie #scan
+  const inp=$('#scan');onScan=c=>handler(normCode(c));
+  let hl=0,list=[];
+  const box=$('#sugg');
+  const draw=()=>{if(!box)return;if(!list.length){box.innerHTML='';box.className='';return}box.className='sugg';
+    box.innerHTML=list.map((b,i)=>`<div data-i="${i}" class="${i===hl?'hl':''}">${coverImg(b)}<div style="flex:1"><b>${esc(b.title)}</b><div class="muted small">${esc(b.author)} · ${esc(b.isbn)}</div></div><div class="num">${eur(b.price)}<br>${stockPill(b)}</div></div>`).join('');
+    $$('div[data-i]',box).forEach(el=>el.onclick=()=>{suggest(list[+el.dataset.i]);inp.value='';list=[];draw();inp.focus()})};
+  inp.addEventListener('input',()=>{const v=inp.value;list=suggest&&!isCode(v)&&v.trim().length>=2?search(v):[];hl=0;draw()});
+  inp.addEventListener('keydown',e=>{
+    if(e.key==='ArrowDown'&&list.length){e.preventDefault();hl=(hl+1)%list.length;draw()}
+    else if(e.key==='ArrowUp'&&list.length){e.preventDefault();hl=(hl-1+list.length)%list.length;draw()}
+    else if(e.key==='Escape'){inp.value='';list=[];draw()}
+    else if(e.key==='Enter'){e.preventDefault();const v=inp.value.trim();if(!v)return;
+      if(list.length&&suggest){suggest(list[hl])}else if(isCode(v)){handler(normCode(v))}else if(suggest){const r=search(v);if(r.length)suggest(r[0]);else toast('Aucun livre trouvé pour « '+v+' »','err')}else handler(normCode(v));
+      inp.value='';list=[];draw()}});
+  $('#cam')?.addEventListener('click',()=>cameraScan(c=>handler(normCode(c))));
+}
+
+/* ============ Fiche livre ============ */
+function openBook(book,prefill={},onSaved){
+  const isNew=!book;const b=Object.assign({isbn:'',title:'',author:'',publisher:'',year:'',category:'',location:'',price:'',cost:'',vat:S().vat,stock:0,min:'',supplier:'',depot:false,show:'',cover:'',notes:''},book||{},prefill);
+  const cats=[...new Set([...S().categories,...db.books.map(x=>x.category).filter(Boolean)])];
+  const sups=[...new Set(db.books.map(x=>x.supplier).filter(Boolean))];
+  const moves=book?db.moves.filter(m=>m.bookId===book.id).slice(-12).reverse():[];
+  const sold=book?db.sales.reduce((s,v)=>s+v.lines.filter(l=>l.bookId===book.id).reduce((a,l)=>a+l.qty,0),0):0;
+  const d=modal(isNew?'Nouveau livre':'Fiche livre',`
+  <form class="f3" autocomplete="off">
+    <div class="full row" style="flex-wrap:nowrap;align-items:end"><div style="flex:1"><label>ISBN / code-barres</label><input name="isbn" value="${esc(b.isbn)}" placeholder="Scannez ou tapez"></div>
+      <button type="button" class="btn" data-look>Chercher la notice</button><button type="button" class="btn" data-cam>Caméra</button></div>
+    <div class="full" style="display:flex;gap:14px"><img id="bcov" class="cover" style="width:72px;height:104px" src="${esc(b.cover)}" onerror="this.style.visibility='hidden'" onload="this.style.visibility='visible'">
+      <div style="flex:1;display:grid;gap:10px"><div><label>Titre *</label><input name="title" value="${esc(b.title)}" required></div><div><label>Auteur(s)</label><input name="author" value="${esc(b.author)}"></div></div></div>
+    <div><label>Éditeur</label><input name="publisher" value="${esc(b.publisher)}"></div>
+    <div><label>Année</label><input name="year" value="${esc(b.year)}"></div>
+    <div><label>Rayon</label><input name="category" list="dlc" value="${esc(b.category)}"><datalist id="dlc">${cats.map(c=>`<option value="${esc(c)}">`).join('')}</datalist></div>
+    <div><label>Prix de vente TTC *</label><input name="price" inputmode="decimal" value="${esc(b.price)}"></div>
+    <div><label>Prix d'achat HT</label><input name="cost" inputmode="decimal" value="${esc(b.cost)}" placeholder="ex. remise libraire"></div>
+    <div><label>TVA</label><select name="vat">${[6,21,0].map(v=>`<option ${+b.vat===v?'selected':''} value="${v}">${v} %${v===6?' (livres)':v===21?' (papeterie, objets)':''}</option>`).join('')}</select></div>
+    <div><label>Stock ${isNew?'initial':'actuel'}</label><input name="stock" type="number" value="${esc(b.stock)}" ${isNew?'':'disabled title="Utilisez « Ajuster le stock » ci-dessous"'}></div>
+    <div><label>Seuil d'alerte</label><input name="min" type="number" value="${esc(b.min)}" placeholder="défaut : ${S().lowStock}"></div>
+    <div><label>Emplacement</label><input name="location" value="${esc(b.location)}" placeholder="Table 2, vitrine…"></div>
+    <div><label>Fournisseur / distributeur</label><input name="supplier" list="dls" value="${esc(b.supplier)}"><datalist id="dls">${sups.map(c=>`<option value="${esc(c)}">`).join('')}</datalist></div>
+    <div><label>Spectacle lié</label><input name="show" value="${esc(b.show)}" placeholder="pour mise en avant"></div>
+    <div style="align-self:end;padding-bottom:9px"><label class="inline"><input type="checkbox" name="depot" ${b.depot?'checked':''}> En dépôt (consignation)</label></div>
+    <div class="full"><label>Image de couverture (URL)</label><input name="cover" value="${esc(b.cover)}"></div>
+    <div class="full"><label>Notes</label><textarea name="notes" rows="2">${esc(b.notes)}</textarea></div>
+  </form>
+  ${book?`<hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
+  <h2>Ajuster le stock <span class="muted small" style="font-weight:400">· ${sold} vendu(s) au total</span></h2>
+  <div class="row"><input id="adjQ" type="number" style="width:110px" placeholder="+3 / -1"><select id="adjR" style="width:auto">${['Correction','Casse / abîmé','Vol / perte','Retour fournisseur','Service de presse / offert','Réassort hors réception'].map(r=>`<option>${r}</option>`).join('')}</select><button class="btn" id="adjB">Appliquer</button></div>
+  ${moves.length?`<table class="small" style="margin-top:10px"><tr><th>Date</th><th>Mouvement</th><th class="num">Qté</th><th class="num">Stock</th></tr>${moves.map(m=>`<tr><td>${fdt(m.date)}</td><td>${esc(m.reason)}</td><td class="num">${m.delta>0?'+':''}${m.delta}</td><td class="num">${m.after??''}</td></tr>`).join('')}</table>`:''}`:''}
+  `,[
+    ...(book?[{label:'Supprimer',cls:'danger',left:true,onClick:()=>{confirmBox(`Supprimer « ${esc(book.title)} » du catalogue ? L'historique des ventes est conservé.`,()=>{db.books=db.books.filter(x=>x.id!==book.id);save();toast('Livre supprimé');go(view)},'Supprimer');}}]:[]),
+    {label:'Annuler'},
+    {label:isNew?'Créer le livre':'Enregistrer',cls:'primary',onClick:()=>{
+      const f=$('form',d),v=Object.fromEntries(new FormData(f));
+      if(!v.title.trim()){toast('Le titre est obligatoire','err');return false}
+      v.isbn=normCode(v.isbn);
+      if(v.isbn&&db.books.some(x=>x.isbn===v.isbn&&x.id!==book?.id)){toast('Ce code-barres existe déjà dans le stock','err');return false}
+      const data={isbn:v.isbn,title:v.title.trim(),author:v.author.trim(),publisher:v.publisher.trim(),year:v.year.trim(),category:v.category.trim(),location:v.location.trim(),
+        price:r2(num(v.price)),cost:v.cost===''?'':r2(num(v.cost)),vat:+v.vat,min:v.min===''?null:+v.min,supplier:v.supplier.trim(),depot:!!v.depot,show:v.show.trim(),cover:v.cover.trim(),notes:v.notes};
+      let rec;
+      if(isNew){rec={id:uid(),created:Date.now(),stock:0,...data};db.books.push(rec);const q=parseInt(v.stock)||0;if(q)move(rec.id,q,'Stock initial')}
+      else{rec=Object.assign(book,data)}
+      save();toast(isNew?'Livre créé':'Fiche enregistrée','ok');onSaved?.(rec);if(!onSaved)go(view);
+    }}]);
+  const f=$('form',d);
+  const fill=async()=>{const isbn=normCode(f.isbn.value);if(!isbn){toast('Indiquez un ISBN','err');return}f.isbn.value=isbn;
+    const btn=$('[data-look]',d);btn.disabled=true;btn.textContent='Recherche…';const o=await lookupISBN(isbn);btn.disabled=false;btn.textContent='Chercher la notice';
+    if(!o.title){toast('Aucune notice trouvée en ligne – complétez à la main','err');return}
+    for(const k of['title','author','publisher','year','cover','price'])if(o[k]&&!f[k].value)f[k].value=o[k];
+    if(o.cover){$('#bcov',d).src=f.cover.value}toast('Notice trouvée','ok');f.price.focus()};
+  $('[data-look]',d).onclick=fill;
+  $('[data-cam]',d).onclick=()=>cameraScan(c=>{f.isbn.value=normCode(c);fill()});
+  f.isbn.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();fill()}});
+  f.cover.addEventListener('change',()=>$('#bcov',d).src=f.cover.value);
+  if(isNew&&b.isbn&&!b.title)fill();
+  setTimeout(()=>(isNew&&!b.isbn?f.isbn:f.title).focus(),50);
+  if(book)$('#adjB',d).onclick=()=>{const q=parseInt($('#adjQ',d).value);if(!q)return toast('Indiquez une quantité (ex. -1 ou +2)','err');move(book.id,q,$('#adjR',d).value);save();toast('Stock ajusté : '+book.stock,'ok');d.closeIt();openBook(book)};
+  return d}
+function unknownCode(code,then){beep(true);
+  modal('Code inconnu',`<p>Le code <b>${esc(code)}</b> n'est pas encore dans votre stock.</p><p class="muted">Créez la fiche : le titre, l'auteur et la couverture sont cherchés automatiquement.</p>`,
+   [{label:'Annuler'},{label:'Créer la fiche',cls:'primary',onClick:()=>{openBook(null,{isbn:code},then)}}])}
+
+/* ============ CAISSE ============ */
+const views={};
+const lineTotal=l=>r2(l.price*l.qty*(1-(l.disc||0)/100));
+const cartTotal=()=>r2(db.cart.reduce((s,l)=>s+lineTotal(l),0));
+let pay='Espèces';
+views.caisse=()=>{
+  main.innerHTML=`<h1>Caisse<span class="right" id="sessBar"></span></h1><div id="sessWarn"></div>${cartOldHTML}<div id="flash" class="warn" hidden style="margin-bottom:12px;font-size:17px"></div>
+  <div class="pos"><div class="grid">
+    <div class="card"><div class="row" style="flex-wrap:nowrap"><div class="scanbox"><span class="ico"></span><input id="scan" placeholder="Scannez un livre, ou tapez titre / auteur / ISBN…"></div>
+      <button class="btn big" id="cam" title="Scanner avec la caméra">Caméra</button><button class="btn big" id="divers" title="Article sans code : programme, affiche, sac…">+ Divers</button></div><div id="sugg"></div></div>
+    <div class="card" id="cartBox"></div></div>
+    <div class="card grid" id="side"></div></div>
+  <div class="card" style="margin-top:18px"><h2>Dernières ventes</h2><div id="last"></div></div>`;
+  scanInput(scanToCart,{suggest:addToCart});
+  drawSessBar();
+  $('#divers').onclick=divers;
+  drawCart();drawLast();
+};
+function setTarif(name){const t=(S().tarifs||[]).find(x=>x.name===name);db.cartTarif=t?name:'';db.cart.forEach(l=>l.disc=t?t.pct:0);save();drawCart()}
+const tarifPct=()=>((S().tarifs||[]).find(x=>x.name===db.cartTarif)||{pct:0}).pct;
+function addToCart(b){if(!b)return;const l=db.cart.find(x=>x.bookId===b.id);cartTs=Date.now();
+  if(l)l.qty++;else db.cart.push({key:uid(),bookId:b.id,title:b.title,author:b.author,isbn:b.isbn,price:+b.price||0,vat:b.vat??S().vat,qty:1,disc:tarifPct(),cost:num(b.cost),depot:!!b.depot,supplier:b.supplier||''});
+  const inCart=db.cart.find(x=>x.bookId===b.id).qty;
+  beep();if(b.stock-inCart<0&&view!=='rush')toast(`Stock théorique : ${b.stock} — vérifiez la fiche après la vente`);
+  if(!b.price)flash('Ce livre n\'a pas de prix : tapez-le dans le panier');
+  save();redrawSale()}
+function divers(){
+  const d=modal('Article divers',`<div class="f2"><div class="full"><label>Libellé</label><input id="dl" value="Programme"></div><div><label>Prix TTC</label><input id="dp" inputmode="decimal"></div><div><label>TVA</label><select id="dv"><option value="6">6 % (livres, imprimés — à vérifier)</option><option value="21">21 % (objets, papeterie)</option><option value="0">0 %</option></select></div></div>`,
+   [{label:'Annuler'},{label:'Ajouter',cls:'primary',onClick:()=>{const p=num($('#dp',d).value);if(!p){toast('Indiquez un prix','err');return false}
+     db.cart.push({key:uid(),bookId:null,title:$('#dl',d).value||'Divers',author:'',isbn:'',price:p,vat:+$('#dv',d).value,qty:1,disc:tarifPct(),cost:0});save();drawCart()}}]);
+  setTimeout(()=>$('#dp',d).focus(),50);$('#dp',d).onkeydown=e=>{if(e.key==='Enter')$('.ft .primary',d).click()}}
+function drawCart(){
+  const box=$('#cartBox');if(!box)return;
+  if(!db.cart.length)box.innerHTML='<div class="empty">Le panier est vide.<br><span class="small">Scannez un livre pour commencer</span></div>';
+  else box.innerHTML=`<table><tr><th>Article</th><th class="num">Prix</th><th>Qté</th><th class="num">Remise %</th><th class="num">Total</th><th></th></tr>
+   ${db.cart.map(l=>`<tr data-k="${l.key}"><td><b ${l.unknown?'style="color:var(--accent)"':''}>${esc(l.title)}</b><div class="muted small">${esc(l.author)}${l.isbn?' · '+esc(l.isbn):''} · TVA ${l.vat}%${l.unknown?' · à régulariser après la vente':''}</div></td>
+   <td class="num"><input data-f="price" value="${dec(l.price)}" style="width:80px;text-align:right;padding:5px 7px" inputmode="decimal"></td>
+   <td><span class="qty"><button data-q="-1">−</button><b style="min-width:26px;text-align:center;font-size:${l.qty>1?'20px;color:var(--accent)':'16px'}">${l.qty}</b><button data-q="1">+</button></span></td>
+   <td class="num"><input data-f="disc" value="${l.disc||''}" placeholder="0" style="width:60px;text-align:right;padding:5px 7px" inputmode="decimal"></td>
+   <td class="num lt"><b>${eur(lineTotal(l))}</b></td><td><button class="btn ghost sm" data-del title="Retirer">✕</button></td></tr>`).join('')}</table>
+   <div class="tarifs" style="margin-top:12px"><span class="muted small">Tarif :</span><button class="btn sm ${db.cartTarif?'':'sel'}" data-tf="">Normal</button>${(S().tarifs||[]).map(t=>`<button class="btn sm ${db.cartTarif===t.name?'sel':''}" data-tf="${esc(t.name)}">${esc(t.name)} −${t.pct} %</button>`).join('')}</div>`;
+  $$('tr[data-k]',box).forEach(tr=>{const l=db.cart.find(x=>x.key===tr.dataset.k);
+    $$('[data-q]',tr).forEach(b=>b.onclick=()=>{l.qty+=+b.dataset.q;if(l.qty<=0)db.cart=db.cart.filter(x=>x!==l);save();drawCart()});
+    $('[data-del]',tr).onclick=()=>{db.cart=db.cart.filter(x=>x!==l);save();drawCart()};
+    $$('input[data-f]',tr).forEach(i=>{i.oninput=()=>{let v=r2(num(i.value));if(i.dataset.f==='disc')v=Math.min(100,Math.max(0,v));else v=Math.max(0,v);l[i.dataset.f]=v;if(l.unknown&&i.dataset.f==='price'&&!i.dataset.t)i.dataset.t=1;save();$('td.lt',tr).innerHTML=`<b>${eur(lineTotal(l))}</b>`;drawSide()};
+      i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();drawCart();$('#scan')?.focus()}}})});
+  $$('[data-tf]',box).forEach(b=>b.onclick=()=>setTarif(b.dataset.tf));
+  drawSide()}
+function drawSide(){
+  const t=cartTotal(),n=db.cart.reduce((s,l)=>s+l.qty,0),keep={given:$('#given')?.value,mixC:$('#mixC')?.value};
+  const over=db.cart.some(l=>l.vat===6&&l.bookId&&(l.disc||0)>S().maxDiscount);
+  $('#side').innerHTML=`<div><div class="muted small">${n} article(s)</div><div class="total">${eur(t)}</div></div>
+   ${over?`<div class="warn">Remise supérieure à ${S().maxDiscount} % sur un livre : vérifiez le respect du prix unique du livre.</div>`:''}
+   <div><label>Paiement</label><div class="pay">${[...PAYS,'Mixte'].map(p=>`<button class="btn ${p===pay?'sel':''}" data-p="${esc(p)}">${p==='Mixte'?'Espèces + carte':p}</button>`).join('')}</div></div>
+   ${pay==='Mixte'?`<div class="f2"><div><label>Part en espèces</label><input id="mixC" inputmode="decimal"></div><div><label>Le reste en</label><select id="mixM">${PAYS.filter(p=>p!=='Espèces').map(p=>`<option>${p}</option>`).join('')}</select></div><div class="full" id="mixR"></div></div>`:''}
+   ${pay==='Espèces'?`<div><label>Montant reçu</label><input id="given" inputmode="decimal" placeholder="${dec(t)}"><div class="row" style="margin-top:6px">${[5,10,20,50].map(v=>`<button class="btn sm" data-g="${v}">${v} €</button>`).join('')}</div><div id="chg" style="margin-top:8px;font-size:18px"></div></div>`:''}
+   <label class="inline"><input type="checkbox" id="tick" ${LS.getItem('lp-tick')==='1'?'checked':''}> Imprimer le ticket</label>
+   <button class="btn ok big" id="go" ${db.cart.length?'':'disabled'}>Encaisser ${eur(t)} <span class="kbd">F9</span></button>`;
+  $$('[data-p]').forEach(b=>b.onclick=()=>{pay=b.dataset.p;drawSide()});
+  if(keep.given&&$('#given'))$('#given').value=keep.given;if(keep.mixC&&$('#mixC'))$('#mixC').value=keep.mixC;
+  const g=$('#given');if(g){const upd=()=>{const v=num(g.value);$('#chg').innerHTML=v?(v>=t?`Rendre : <b>${eur(v-t)}</b>`:`<span style="color:var(--accent)">Manque ${eur(t-v)}</span>`):''};g.oninput=upd;$$('[data-g]').forEach(b=>b.onclick=()=>{g.value=b.dataset.g;upd()})}
+  const mc=$('#mixC');if(mc){const u=()=>{const c=num(mc.value);$('#mixR').innerHTML=c?(c<t?`Reste par carte : <b>${eur(t-c)}</b>`:'<span class="diffx">La part espèces doit être inférieure au total</span>'):''};mc.oninput=u;$('#mixM').onchange=u}
+  $('#tick').onchange=e=>LS.setItem('lp-tick',e.target.checked?'1':'0');
+  g?.dispatchEvent(new Event('input'));mc?.dispatchEvent(new Event('input'));
+  $('#go').onclick=checkout}
+function checkout(){
+  if(!db.cart.length)return;
+  const t=cartTotal(),given=pay==='Espèces'?num($('#given')?.value):0;
+  let pays;
+  if(pay==='Mixte'){const c=r2(num($('#mixC')?.value));if(!(c>0&&c<t)){toast('Indiquez la part payée en espèces (moins que le total)','err');$('#mixC')?.focus();return}pays=[{method:'Espèces',amount:c},{method:$('#mixM').value,amount:r2(t-c)}]}
+  else pays=[{method:pay,amount:t}];
+  const sale=finalizeSale(pays,{given,print:!!$('#tick')?.checked});if(!sale)return;
+  toast(`Vente n°${sale.no} — ${sale.pay} ${eur(t)}${sale.change?' · RENDRE '+eur(sale.change):''}`,'ok');
+  if(sale.change)flash('Rendre '+eur(sale.change));
+  if(pay==='Mixte')pay='Espèces';
+  drawCart();drawLast();refocus()}
+function vatSplit(lines){const m={};lines.forEach(l=>{const k=l.vat;m[k]??={ttc:0};m[k].ttc+=l.total});
+  return Object.entries(m).map(([v,o])=>{const ht=r2(o.ttc/(1+v/100));return{vat:+v,ttc:r2(o.ttc),ht,tva:r2(o.ttc-ht)}})}
+function printTicket(s){const st=S();
+  printHTML(`<h3>${esc(st.shopName)}</h3>${st.address?`<div class="c">${esc(st.address).replace(/\n/g,'<br>')}</div>`:''}${st.vatNo?`<div class="c">TVA ${esc(st.vatNo)}</div>`:''}<hr>
+  <div>${s.type==='retour'?'RETOUR / AVOIR':'Ticket'} n°${s.no} — ${fdt(s.date)}</div><hr>
+  ${s.lines.map(l=>`<div>${esc(l.title)}</div><div class="r"><span>${l.qty} x ${dec(l.price)}${l.disc?` -${l.disc}%`:''}</span><span>${dec(l.total)}</span></div>`).join('')}<hr>
+  <div class="r b" style="font-size:15px"><span>TOTAL</span><span>${dec(s.total)} €</span></div>
+  ${payParts(s).map(p=>`<div class="r"><span>${esc(p.method)}</span><span>${p.method==='Espèces'&&s.given?dec(s.given):dec(p.amount)}</span></div>`).join('')}${s.tarif?`<div>Tarif ${esc(s.tarif)}</div>`:''}${s.change?`<div class="r"><span>Rendu</span><span>${dec(s.change)}</span></div>`:''}<hr>
+  ${vatSplit(s.lines).map(v=>`<div class="r"><span>TVA ${v.vat}% sur ${dec(v.ht)}</span><span>${dec(v.tva)}</span></div>`).join('')}<hr>
+  <div class="c">${esc(st.footer)}</div><div class="c" style="font-size:10px;margin-top:6px">Ce ticket n'est pas une facture.</div>`)}
+function drawLast(){const el=$('#last');if(!el)return;const L=db.sales.slice(-8).reverse();
+  if(!L.length){el.innerHTML='<div class="muted">Aucune vente pour l\'instant.</div>';return}
+  el.innerHTML=`<table><tr><th>N°</th><th>Heure</th><th>Articles</th><th>Paiement</th><th class="num">Total</th><th></th></tr>${L.map(s=>`<tr><td>${s.no}</td><td>${fdt(s.date)}</td><td class="small">${s.type==='retour'?'<span class="pill out">Retour</span> ':''}${esc(s.lines.map(l=>(l.qty>1||l.qty<-1?Math.abs(l.qty)+'× ':'')+l.title).join(', ')).slice(0,90)}</td><td>${esc(s.pay)}</td><td class="num"><b>${eur(s.total)}</b></td>
+   <td class="num"><button class="btn sm" data-pr="${s.id}">Ticket</button> ${s.type==='vente'&&!s.returned&&s.id===lastSaleId&&Date.now()-s.date<120000?`<button class="btn sm danger" data-un="${s.id}">Annuler</button> `:''}${s.type==='vente'&&!s.cancelled&&!s.returned?`<button class="btn sm danger" data-rt="${s.id}">Retour</button>`:''}${s.cancelled?'<span class="pill out">annulée</span>':''}</td></tr>`).join('')}</table>`;
+  $$('[data-pr]',el).forEach(b=>b.onclick=()=>printTicket(db.sales.find(s=>s.id===b.dataset.pr)));
+  $$('[data-rt]',el).forEach(b=>b.onclick=()=>refund(db.sales.find(s=>s.id===b.dataset.rt)));
+  $$('[data-un]',el).forEach(b=>b.onclick=()=>confirmBox('Annuler cette vente ? Le stock est rétabli et la vente est contre-passée (visible en comptabilité).',()=>{undoSale(db.sales.find(s=>s.id===b.dataset.un));drawLast()},'Annuler la vente'))}
+function refund(s){if(!s)return;
+  const d=modal(`Retour sur la vente n°${s.no}`,`<p class="muted">Indiquez combien d'exemplaires sont rendus. Ils sont remis en stock et le montant est enregistré en négatif.</p>
+   <table><tr><th>Article</th><th class="num">Vendu</th><th class="num">Déjà rendu</th><th class="num">Rendu maintenant</th></tr>${s.lines.map((l,i)=>{const done=l.retQty||0;return`<tr><td>${esc(l.title)}</td><td class="num">${l.qty}</td><td class="num">${done}</td><td class="num"><input type="number" min="0" max="${l.qty-done}" data-i="${i}" value="${l.qty-done}" style="width:80px;text-align:right" ${l.qty-done?'':'disabled'}></td></tr>`}).join('')}</table>
+   <div style="margin-top:12px"><label>Remboursé en</label><select id="rp">${PAYS.map(p=>`<option ${p===payParts(s)[0].method?'selected':''}>${p}</option>`).join('')}</select></div>`,
+   [{label:'Annuler'},{label:'Enregistrer le retour',cls:'primary',onClick:()=>{
+     const qs=$$('[data-i]',d).map(c=>[+c.dataset.i,Math.min(+c.max,Math.max(0,parseInt(c.value)||0))]).filter(x=>x[1]>0);if(!qs.length){toast('Aucune quantité à rendre','err');return false}
+     const se=curSession();if(!se){toast('Ouvrez la caisse avant d\'enregistrer un retour','err');openSession();return}
+     const lines=qs.map(([i,q])=>{const l=s.lines[i];l.retQty=(l.retQty||0)+q;return{...l,retQty:undefined,qty:-q,total:-r2(l.total/l.qty*q)}});
+     const r={id:uid(),no:db.seq++,date:Date.now(),type:'retour',ref:s.no,pay:$('#rp',d).value,session:se.id,total:r2(lines.reduce((a,l)=>a+l.total,0)),lines};r.pays=[{method:r.pay,amount:r.total}];
+     lines.forEach(l=>{if(l.bookId)move(l.bookId,-l.qty,'Retour client (vente n°'+s.no+')')});
+     s.returned=s.lines.every(l=>(l.retQty||0)>=l.qty);db.sales.push(r);save();toast('Retour enregistré : '+eur(r.total),'ok');drawLast()}}])}
+
+/* ============ CŒUR DE VENTE (partagé caisse / rush) ============ */
+let lastScan={code:'',t:0},cartTs=0,lastSaleId=null;
+function scanToCart(code){
+  const now=Date.now();
+  if(code===lastScan.code&&now-lastScan.t<1000){lastScan.t=now;flash('Double lecture ignorée');return}
+  lastScan={code,t:now};
+  const b=byCode(code);if(b)return addToCart(b);
+  // livre inconnu : pas de fenêtre, une ligne « sans fiche » à compléter
+  db.cart.push({key:uid(),bookId:null,unknown:true,title:'Livre sans fiche',author:'',isbn:code,price:0,vat:6,qty:1,disc:tarifPct(),cost:0});
+  beep();save();redrawSale();
+  setTimeout(()=>{const i=$$('input[data-f="price"]').at(-1);i?.focus();i?.select()},30);
+  flash('Code inconnu : tapez le prix, puis Entrée');}
+function flash(m){const f=$('#flash');if(f){f.textContent=m;f.hidden=false;clearTimeout(flash.t);flash.t=setTimeout(()=>f.hidden=true,2500)}else toast(m)}
+function redrawSale(){if(view==='rush')drawRush();else{drawCart()}}
+function finalizeSale(pays,{given=0,print=false}={}){
+  const se=curSession();if(!se){toast('La caisse est fermée : comptez le fond de caisse pour l\'ouvrir','err');openSession();return null}
+  if(!db.cart.length)return null;
+  const bad=db.cart.find(l=>!(l.price>0));if(bad){toast(`Indiquez le prix de « ${bad.title} »`,'err');const i=$(`tr[data-k="${bad.key}"] input[data-f="price"], [data-rk="${bad.key}"] input[data-f="price"]`);i?.focus();return null}
+  const t=cartTotal();
+  if(given&&given<t){toast('Montant reçu insuffisant','err');return null}
+  const sale={id:uid(),no:db.seq++,date:Date.now(),type:'vente',pay:pays.map(p=>p.method).join(' + '),pays,session:se.id,tarif:db.cartTarif||'',total:t,given:given||null,change:given?r2(given-t):null,
+    lines:db.cart.map(l=>({bookId:l.bookId,title:l.title,isbn:l.isbn,qty:l.qty,price:l.price,disc:l.disc||0,vat:l.vat,cost:l.cost,depot:l.depot,supplier:l.supplier,unknown:!!l.unknown,total:lineTotal(l)}))};
+  sale.lines.forEach(l=>{if(l.bookId)move(l.bookId,-l.qty,'Vente n°'+sale.no)});
+  db.cart.forEach(l=>{if(l.orderId){const o=db.orders.find(x=>x.id===l.orderId);if(o)o.status='Retiré'}});
+  db.sales.push(sale);db.cart=[];db.cartTarif='';cartTs=0;lastSaleId=sale.id;save();beep();
+  if(print)printTicket(sale);
+  return sale}
+function undoSale(s){if(!s||s.type!=='vente'||s.returned)return;
+  const se=curSession();if(!se)return toast('La caisse est fermée','err');
+  const lines=s.lines.map(l=>({...l,qty:-l.qty,total:-l.total}));
+  const r={id:uid(),no:db.seq++,date:Date.now(),type:'retour',ref:s.no,motif:'Annulation',pay:s.pay,pays:payParts(s).map(p=>({method:p.method,amount:-p.amount})),session:se.id,total:-s.total,lines};
+  lines.forEach(l=>{if(l.bookId)move(l.bookId,-l.qty,'Annulation vente n°'+s.no)});
+  s.returned=true;s.cancelled=true;db.sales.push(r);lastSaleId=null;save();toast(`Vente n°${s.no} annulée (${eur(s.total)} à rendre au client)`,'ok')}
+// panier oublié
+setInterval(()=>{const w=$('#cartOld');if(!w)return;const old=db.cart.length&&cartTs&&Date.now()-cartTs>120000;w.hidden=!old;if(old)w.querySelector('span').textContent=`Panier en attente depuis ${Math.floor((Date.now()-cartTs)/60000)} min.`},5000);
+const cartOldHTML=`<div id="cartOld" class="warn" hidden style="margin-bottom:12px;align-items:center;gap:12px"><span></span><button class="btn sm" onclick="db.cart=[];db.cartTarif='';cartTs=0;save();redrawSale()">Vider le panier</button><button class="btn sm" onclick="cartTs=Date.now();this.parentNode.hidden=true">Garder</button></div>`;
+
+/* ============ MODE RUSH ============ */
+function rushTiles(){const se=curSession(),ev=norm(se?.event||'');
+  let L=db.books.filter(b=>b.show&&(!ev||norm(b.show).includes(ev)||ev.includes(norm(b.show))));
+  if(!L.length)L=db.books.filter(b=>b.show);
+  const since=Date.now()-30*864e5,sm={};db.sales.filter(s=>s.date>since).forEach(s=>s.lines.forEach(l=>{if(l.bookId)sm[l.bookId]=(sm[l.bookId]||0)+l.qty}));
+  const top=Object.entries(sm).sort((a,b)=>b[1]-a[1]).map(([id])=>byId(id)).filter(b=>b&&!L.includes(b));
+  return[...L,...top].slice(0,8)}
+views.rush=()=>{document.body.classList.add('rush');
+  main.innerHTML=`<div class="rtop"><b class="rtitle">Mode rush</b><span id="rsess"></span><span class="tarifs" id="rtarifs"></span><button class="btn" id="rquit">Quitter <span class="kbd">Échap</span></button></div>
+  ${cartOldHTML}<div id="flash" class="rflash" hidden></div>
+  <div class="rtiles" id="rtiles"></div>
+  <div class="rscan"><input id="rscan" autocomplete="off" placeholder="Scannez…   B = Bancontact   E = Espèces   (20 puis E = reçu 20 €)"></div>
+  <div class="rmid"><div id="rcart"></div><div class="rright"><div class="rtot" id="rtot"></div><div id="rafter"></div></div></div>
+  <div class="rpay"><button class="btn rp1" id="rpB">Bancontact <span class="kbd">B</span></button><button class="btn rp2" id="rpE">Espèces <span class="kbd">E</span></button><button class="btn rp3" id="rpA">Autre…</button></div>`;
+  $('#rquit').onclick=()=>go('caisse');
+  const inp=$('#rscan');onScan=c=>{rushAfter('');scanToCart(normCode(c))};
+  inp.addEventListener('keydown',e=>{const v=inp.value.trim(),short=/^\d{1,4}([.,]\d{0,2})?$/.test(v)||v==='';
+    if(e.key==='Escape'){e.preventDefault();if(v)inp.value='';else go('caisse');return}
+    if((e.key==='b'||e.key==='B')&&short){e.preventDefault();rushPay('Bancontact');return}
+    if((e.key==='e'||e.key==='E')&&short){e.preventDefault();rushPay('Espèces',v?num(v):0);return}
+    if(e.key==='Enter'){e.preventDefault();if(isCode(v)){inp.value='';onScan(v)}else if(v)flash('Pour des espèces : tapez le montant reçu puis E');return}
+    if(e.key.length===1&&!/[0-9.,]/.test(e.key)){e.preventDefault();flash('En mode rush : scannez, ou utilisez les tuiles')}});
+  $('#rpB').onclick=()=>rushPay('Bancontact');$('#rpE').onclick=()=>{const v=inp.value.trim();rushPay('Espèces',/^\d/.test(v)?num(v):0)};
+  $('#rpA').onclick=()=>{if(!db.cart.length)return;const d=modal('Autre paiement',`<div class="grid">${['Carte de crédit','Chèque-livre / bon','Virement'].map(p=>`<button class="btn big" data-op="${p}">${p}</button>`).join('')}<button class="btn big" data-op="mix">Espèces + carte (caisse détaillée)</button></div>`,[]);
+    $$('[data-op]',d).forEach(b=>b.onclick=()=>{d.closeIt();if(b.dataset.op==='mix'){pay='Mixte';go('caisse')}else rushPay(b.dataset.op)})};
+  drawRush();setTimeout(()=>inp.focus(),30)};
+function rushPay(method,given=0){if(!db.cart.length){flash('Panier vide');return}
+  const s=finalizeSale([{method,amount:cartTotal()}],{given:method==='Espèces'?given:0});if(!s)return;
+  $('#rscan').value='';
+  rushAfter(s.change?`<div class="rchange">Rendre <b>${eur(s.change)}</b></div>`:`<div class="rdone">${esc(method)} · ${eur(s.total)} ✓</div>`,s);
+  drawRush()}
+function rushAfter(html,s){const el=$('#rafter');if(!el)return;if(!html){el.innerHTML='';return}
+  el.innerHTML=html+(s?`<button class="btn" id="rundo">Annuler cette vente</button>`:'');
+  if(s){$('#rundo').onclick=()=>{undoSale(s);rushAfter('');drawRush()};setTimeout(()=>{const b=$('#rundo');if(b&&lastSaleId!==s.id)b.remove()},100);setTimeout(()=>$('#rundo')?.remove(),60000)}}
+function drawRush(){if(view!=='rush')return;const se=curSession();
+  $('#rsess').innerHTML=se?`<span class="muted">${esc(se.event||'Caisse ouverte')}</span>`:`<button class="btn ok" onclick="openSession()">Ouvrir la caisse</button>`;
+  $('#rtarifs').innerHTML=`<button class="btn ${db.cartTarif?'':'sel'}" data-tf="">Normal</button>${(S().tarifs||[]).map(t=>`<button class="btn ${db.cartTarif===t.name?'sel':''}" data-tf="${esc(t.name)}">${esc(t.name)} −${t.pct}%</button>`).join('')}`;
+  $$('#rtarifs [data-tf]').forEach(b=>b.onclick=()=>{setTarif(b.dataset.tf);$('#rscan').focus()});
+  const tiles=rushTiles();
+  $('#rtiles').innerHTML=tiles.length?tiles.map(b=>`<button class="rtile" data-id="${b.id}"><b>${esc(b.title)}</b><span>${esc(b.author||'')}</span><em>${eur(b.price)}</em></button>`).join(''):'<div class="muted">Astuce : indiquez « Spectacle lié » sur les fiches des textes du soir pour avoir ici de grosses touches.</div>';
+  $$('.rtile').forEach(t=>t.onclick=()=>{rushAfter('');addToCart(byId(t.dataset.id));$('#rscan').focus()});
+  $('#rcart').innerHTML=db.cart.length?db.cart.map(l=>`<div class="rline ${l.unknown?'unk':''}" data-rk="${l.key}"><span class="rq">${l.qty>1?'×'+l.qty:'1'}</span><span class="rt">${esc(l.title)}${l.unknown?` <small>${esc(l.isbn)}</small>`:''}${l.disc?` <small>−${l.disc}%</small>`:''}</span>
+     ${l.unknown||!l.price?`<input data-f="price" inputmode="decimal" placeholder="prix" value="${l.price?dec(l.price):''}">`:`<span class="rl">${eur(lineTotal(l))}</span>`}
+     <span class="rbtn"><button data-q="-1">−</button><button data-q="1">+</button></span></div>`).join(''):'<div class="rempty">Scannez un livre ou touchez une tuile.</div>';
+  $$('#rcart [data-rk]').forEach(r=>{const l=db.cart.find(x=>x.key===r.dataset.rk);
+    $$('[data-q]',r).forEach(b=>b.onclick=()=>{l.qty+=+b.dataset.q;if(l.qty<=0)db.cart=db.cart.filter(x=>x!==l);save();drawRush();$('#rscan').focus()});
+    const pi=$('input[data-f="price"]',r);if(pi){pi.oninput=()=>{l.price=Math.max(0,r2(num(pi.value)));save();$('#rtot').innerHTML=`<small>${db.cart.reduce((a,l)=>a+l.qty,0)} art.</small>${eur(cartTotal())}`};pi.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();drawRush();$('#rscan').focus()}}}});
+  $('#rtot').innerHTML=`<small>${db.cart.reduce((a,l)=>a+l.qty,0)} art.</small>${eur(cartTotal())}`;
+  const dis=!db.cart.length||!se;['#rpB','#rpE','#rpA'].forEach(i=>$(i).disabled=dis)}
+
+/* ============ SESSIONS DE CAISSE ============ */
+const DEN=[200,100,50,20,10,5,2,1,0.5,0.2,0.1,0.05,0.02,0.01];
+const MVT=['Apport de monnaie','Retrait (banque / coffre)','Dépense (petite caisse)'];
+const curSession=()=>db.sessions.find(x=>x.id===db.session&&!x.closedAt);
+const payParts=s=>s.pays||[{method:s.pay,amount:s.total}];
+const payTotal=(ss,m)=>r2(ss.reduce((a,s)=>a+payParts(s).filter(p=>p.method===m).reduce((b,p)=>b+p.amount,0),0));
+const sessionSales=se=>db.sales.filter(s=>s.session===se.id);
+function sessionTotals(se){const ss=sessionSales(se),byPay={};PAYS.forEach(p=>byPay[p]=payTotal(ss,p));
+  const mv=se.moves||[],apports=r2(mv.filter(m=>m.type===MVT[0]).reduce((a,m)=>a+m.amount,0)),sorties=r2(mv.filter(m=>m.type!==MVT[0]).reduce((a,m)=>a+m.amount,0));
+  return{ss,byPay,apports,sorties,n:ss.filter(s=>s.type==='vente').length,nRet:ss.filter(s=>s.type==='retour').length,ttc:r2(ss.reduce((a,s)=>a+s.total,0)),
+    expectedCash:r2(se.openTotal+byPay['Espèces']+apports-sorties)}}
+const denLbl=v=>v>=1?v+' €':Math.round(v*100)+' c';
+function countGrid(id='cg'){return`<div class="cgrid" id="${id}">${DEN.map(v=>`<label class="cd"><span>${denLbl(v)}</span><input type="number" min="0" data-den="${v}" inputmode="numeric" placeholder="0"><em data-sub="${v}"></em></label>`).join('')}</div><div class="ctot">Total compté : <b data-ctot>0,00 €</b></div>`}
+function bindCount(root,onChange){const upd=()=>{let t=0;const c={};$$('[data-den]',root).forEach(i=>{const n=Math.max(0,parseInt(i.value)||0),v=+i.dataset.den;if(n)c[v]=n;t+=n*v;$(`[data-sub="${v}"]`,root).textContent=n?dec(n*v):''});
+  t=r2(t);$('[data-ctot]',root).textContent=eur(t);onChange?.(t,c);return{t,c}};$$('[data-den]',root).forEach(i=>i.oninput=upd);upd();return upd}
+const diffTxt=d=>d==null?'':Math.abs(d)<0.005?'<span class="diff0">juste</span>':`<span class="diffx">${d>0?'+':''}${eur(d)}</span>`;
+
+function openSession(then){
+  if(curSession())return;
+  const prev=db.sessions.filter(x=>x.closedAt).at(-1),exp=prev?.close?.nextFloat;
+  const d=modal('Ouverture de caisse',`<p class="muted">Comptez le fond de caisse avant la première vente : nombre de billets et de pièces.</p>
+    ${exp!=null?`<p>Fond laissé à la dernière clôture (${fdt(prev.closedAt)}) : <b>${eur(exp)}</b></p>`:''}
+    ${countGrid()}<div id="odiff" style="margin-top:8px;text-align:right"></div>
+    <div class="f2" style="margin-top:14px"><div><label>Ouvert par</label><input id="who" value="${esc(LS.getItem('lp-who')||'')}"></div><div><label>Spectacle / événement (facultatif)</label><input id="evt" list="dlev" placeholder="pour les tuiles du mode rush"><datalist id="dlev">${[...new Set(db.books.map(b=>b.show).filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join('')}</datalist></div></div>`,
+    [{label:'Annuler'},{label:'Ouvrir la caisse',cls:'ok',onClick:()=>{if(curSession())return;const{t,c}=upd();const who=$('#who',d).value.trim();LS.setItem('lp-who',who);
+      if(exp!=null&&Math.abs(t-exp)>=0.005&&!d.dataset.ok){d.dataset.ok=1;toast('Le fond compté ne correspond pas à la dernière clôture. Recomptez, ou cliquez à nouveau pour ouvrir quand même.','err');return false}
+      const se={id:uid(),no:(db.sessions.at(-1)?.no||0)+1,openedAt:Date.now(),openCounts:c,openTotal:t,openExpected:exp??null,openedBy:who,event:$('#evt',d).value.trim(),moves:[]};
+      db.sessions.push(se);db.session=se.id;save();toast('Caisse ouverte — fond de caisse '+eur(t),'ok');autoBackup('ouverture de caisse',true);then?.();go(view)}}]);
+  const upd=bindCount(d,t=>{if(exp!=null)$('#odiff',d).innerHTML='Écart avec la dernière clôture : '+diffTxt(r2(t-exp))});
+  setTimeout(()=>$('[data-den]',d).focus(),50)}
+
+function cashMove(){const se=curSession();if(!se)return openSession();
+  const d=modal('Entrée / sortie d\'argent',`<div class="f2"><div class="full"><label>Type</label><select id="mt">${MVT.map(m=>`<option>${m}</option>`).join('')}</select></div>
+    <div><label>Montant</label><input id="ma" inputmode="decimal"></div><div><label>Motif</label><input id="mn" placeholder="ex. timbres, monnaie de la billetterie…"></div></div>`,
+    [{label:'Annuler'},{label:'Enregistrer',cls:'primary',onClick:()=>{const a=r2(num($('#ma',d).value));if(!(a>0)){toast('Indiquez un montant','err');return false}
+      se.moves.push({date:Date.now(),type:$('#mt',d).value,amount:a,note:$('#mn',d).value.trim()});save();toast('Mouvement enregistré','ok');go(view)}}]);
+  setTimeout(()=>$('#ma',d).focus(),50)}
+
+function closeSession(){const se=curSession();if(!se)return;
+  if(db.cart.length){toast('Le panier n\'est pas vide : encaissez-le ou videz-le avant de clôturer','err');return}
+  const T=sessionTotals(se),others=PAYS.filter(p=>p!=='Espèces');
+  const d=modal('Clôture de caisse',`
+    <div class="two"><div><h2>Ventes de la session</h2><div class="check">
+      <span>Tickets</span><span class="num">${T.n}${T.nRet?` (+ ${T.nRet} retour${T.nRet>1?'s':''})`:''}</span>
+      ${PAYS.map(p=>`<span>${p}</span><span class="num">${eur(T.byPay[p])}</span>`).join('')}
+      <span class="sum">Total TTC</span><span class="num sum">${eur(T.ttc)}</span></div></div>
+     <div><h2>Espèces attendues</h2><div class="check">
+      <span>Fond d'ouverture</span><span class="num">${eur(se.openTotal)}</span>
+      <span>+ ventes en espèces</span><span class="num">${eur(T.byPay['Espèces'])}</span>
+      ${T.apports?`<span>+ apports</span><span class="num">${eur(T.apports)}</span>`:''}${T.sorties?`<span>− retraits et dépenses</span><span class="num">${eur(T.sorties)}</span>`:''}
+      <span class="sum">Doit être dans le tiroir</span><span class="num sum">${eur(T.expectedCash)}</span></div></div></div>
+    <h2 style="margin-top:20px">1. Comptez le tiroir</h2>${countGrid()}<div style="text-align:right;margin-top:4px">Écart espèces : <span id="cdiff"></span></div>
+    <h2 style="margin-top:20px">2. Cartes et bons</h2><p class="muted small">Recopiez le total du ticket de clôture du terminal (Bancontact, cartes de crédit) et le montant des chèques-livres / bons reçus.</p>
+    <table><tr><th>Moyen</th><th class="num">Selon le logiciel</th><th class="num">Terminal / compté</th><th class="num">Écart</th></tr>
+      ${others.map(p=>`<tr><td>${p}</td><td class="num">${eur(T.byPay[p])}</td><td class="num"><input data-chk="${esc(p)}" inputmode="decimal" style="width:110px;text-align:right" placeholder="${T.byPay[p]?'':'0,00'}"></td><td class="num" data-cd="${esc(p)}"></td></tr>`).join('')}</table>
+    <h2 style="margin-top:20px">3. Fond de caisse pour la prochaine ouverture</h2>
+    <div class="f2"><div><label>Fond laissé dans le tiroir</label><input id="nf" inputmode="decimal" value="${dec(se.openTotal)}"></div><div><label>À retirer (banque / coffre)</label><div id="dep" class="bigstate" style="padding-top:4px"></div></div>
+     <div class="full"><label>Commentaire (obligatoire s'il y a un écart)</label><textarea id="cm" rows="2"></textarea></div><div><label>Fermé par</label><input id="who" value="${esc(LS.getItem('lp-who')||'')}"></div></div>`,
+    [{label:'Annuler'},{label:'Clôturer et imprimer le Z',cls:'ok',onClick:()=>{
+      const{t,c}=upd(),chk={};others.forEach(p=>{const v=$(`[data-chk="${p}"]`,d).value.trim();chk[p]=v===''?null:r2(num(v))});
+      const miss=others.filter(p=>T.byPay[p]&&chk[p]==null);if(miss.length){toast('Indiquez le total vérifié pour : '+miss.join(', '),'err');return false}
+      const cashDiff=r2(t-T.expectedCash),anyDiff=Math.abs(cashDiff)>=0.005||others.some(p=>chk[p]!=null&&Math.abs(chk[p]-T.byPay[p])>=0.005);
+      if(anyDiff&&!$('#cm',d).value.trim()){toast('Il y a un écart : expliquez-le en commentaire (même « inconnu »)','err');$('#cm',d).focus();return false}
+      const nf=r2(num($('#nf',d).value));if(nf>t){toast('Le fond laissé ne peut pas dépasser les espèces comptées','err');return false}
+      const who=$('#who',d).value.trim();LS.setItem('lp-who',who);
+      se.closedAt=Date.now();se.closedBy=who;se.close={counts:c,cash:t,expectedCash:T.expectedCash,cashDiff,check:chk,byPay:T.byPay,ttc:T.ttc,nextFloat:nf,deposit:r2(t-nf),comment:$('#cm',d).value.trim()};
+      db.session=null;save();printZSession(se);toast('Caisse clôturée','ok');
+      autoBackup('clôture de caisse',true).then(ok=>{if(ok)toast('Sauvegarde enregistrée dans « '+backupDir.name+' »','ok');else if(S().dlOnClose!==false){downloadBackup();toast('Sauvegarde téléchargée (dossier Téléchargements)','ok')}});go('journee')}}],{wide:true});
+  const refresh=(t=upd?.().t??0)=>{$('#cdiff',d).innerHTML=diffTxt(r2(t-T.expectedCash));$('#dep',d).textContent=eur(Math.max(0,t-num($('#nf',d).value)))};
+  let upd;upd=bindCount(d,t=>{if(upd)refresh(t)});refresh(0);
+  $('#nf',d).oninput=()=>refresh();
+  $$('[data-chk]',d).forEach(i=>i.oninput=()=>{const p=i.dataset.chk;$(`[data-cd="${p}"]`,d).innerHTML=i.value.trim()===''?'':diffTxt(r2(num(i.value)-T.byPay[p]))});
+  setTimeout(()=>$('[data-den]',d).focus(),50)}
+
+function printZSession(se){const st=S(),c=se.close||{},T=sessionTotals(se),L=T.ss;
+  printHTML(`<h3>${esc(st.shopName)}</h3><div class="c b">CLÔTURE DE CAISSE n°${se.no||''}</div>${se.event?`<div class="c">${esc(se.event)}</div>`:''}<hr>
+  <div class="r"><span>Ouverture</span><span>${fdt(se.openedAt)}</span></div>${se.openedBy?`<div class="r"><span>par</span><span>${esc(se.openedBy)}</span></div>`:''}
+  <div class="r"><span>Clôture</span><span>${se.closedAt?fdt(se.closedAt):'(en cours)'}</span></div>${se.closedBy?`<div class="r"><span>par</span><span>${esc(se.closedBy)}</span></div>`:''}<hr>
+  <div class="r"><span>Tickets</span><span>${T.n}</span></div><div class="r"><span>Retours</span><span>${T.nRet}</span></div>
+  ${PAYS.map(p=>T.byPay[p]?`<div class="r"><span>${p}</span><span>${dec(T.byPay[p])}</span></div>`:'').join('')}
+  <div class="r b"><span>TOTAL TTC</span><span>${dec(T.ttc)}</span></div><hr>
+  ${vatSplit(L.flatMap(s=>s.lines)).map(v=>`<div class="r"><span>TVA ${v.vat}% HT ${dec(v.ht)}</span><span>${dec(v.tva)}</span></div>`).join('')}<hr>
+  <div class="b">ESPÈCES</div><div class="r"><span>Fond d'ouverture</span><span>${dec(se.openTotal)}</span></div><div class="r"><span>+ ventes espèces</span><span>${dec(T.byPay['Espèces'])}</span></div>
+  ${(se.moves||[]).map(m=>`<div class="r"><span>${m.type===MVT[0]?'+':'−'} ${esc(m.type.split(' (')[0])}${m.note?' ('+esc(m.note)+')':''}</span><span>${dec(m.amount)}</span></div>`).join('')}
+  <div class="r"><span>Attendu</span><span>${dec(T.expectedCash)}</span></div>${c.cash!=null?`<div class="r"><span>Compté</span><span>${dec(c.cash)}</span></div><div class="r b"><span>ÉCART</span><span>${dec(c.cashDiff)}</span></div>`:''}<hr>
+  ${c.check?`<div class="b">CARTES / BONS</div>${PAYS.filter(p=>p!=='Espèces'&&(T.byPay[p]||c.check[p])).map(p=>`<div class="r"><span>${p}</span><span>${dec(T.byPay[p])} / ${c.check[p]==null?'—':dec(c.check[p])}</span></div>`).join('')}<div style="font-size:10px">logiciel / terminal</div><hr>`:''}
+  ${c.nextFloat!=null?`<div class="r"><span>Fond laissé</span><span>${dec(c.nextFloat)}</span></div><div class="r b"><span>À DÉPOSER</span><span>${dec(c.deposit)}</span></div><hr>`:''}
+  ${c.comment?`<div>Commentaire : ${esc(c.comment)}</div><hr>`:''}<div>Signature :</div><br><br>`)}
+
+function drawSessBar(){const bar=$('#sessBar'),w=$('#sessWarn');if(!bar)return;const se=curSession();
+  if(se){bar.innerHTML=`<span class="muted small" style="align-self:center">Ouverte à ${new Date(se.openedAt).toLocaleTimeString('fr-BE',{hour:'2-digit',minute:'2-digit'})} · fond ${eur(se.openTotal)}</span><button class="btn" id="mvt">Entrée / sortie d'argent</button><button class="btn" id="clo">Clôturer</button><button class="btn" id="clr">Vider le panier</button>`;
+    $('#mvt').onclick=cashMove;$('#clo').onclick=closeSession;
+    $('#clr').onclick=()=>{if(db.cart.length)confirmBox('Vider le panier ?',()=>{db.cart=[];db.cartTarif='';save();drawCart()})};
+    const old=dkey(se.openedAt)!==dkey(Date.now())&&new Date().getHours()>=6;
+    w.innerHTML=old?`<div class="warn" style="margin-bottom:14px">La caisse est ouverte depuis le ${fdt(se.openedAt)}. Pensez à la clôturer.</div>`:''}
+  else{bar.innerHTML=`<button class="btn ok" id="opn">Ouvrir la caisse</button>`;$('#opn').onclick=()=>openSession();
+    w.innerHTML=`<div class="warn" style="margin-bottom:14px">La caisse est fermée. Comptez le fond de caisse et ouvrez-la avant la première vente.</div>`}}
+
+views.journee=()=>{const se=curSession();const past=db.sessions.filter(x=>x.closedAt).slice().reverse();
+  let cur='';
+  if(se){const T=sessionTotals(se);
+    cur=`<div class="card" style="margin-bottom:18px"><h2>Session en cours — ouverte le ${fdt(se.openedAt)}${se.openedBy?' par '+esc(se.openedBy):''}${se.event?' · '+esc(se.event):''}</h2>
+    <div class="kpis"><div class="card kpi"><div class="l">Ventes TTC</div><div class="v">${eur(T.ttc)}</div></div><div class="card kpi"><div class="l">Tickets</div><div class="v">${T.n}</div></div>
+     ${PAYS.filter(p=>T.byPay[p]||p==='Espèces'||p==='Bancontact').map(p=>`<div class="card kpi"><div class="l">${p}</div><div class="v">${eur(T.byPay[p])}</div></div>`).join('')}
+     <div class="card kpi"><div class="l">Espèces dans le tiroir</div><div class="v">${eur(T.expectedCash)}</div><div class="muted small">fond ${eur(se.openTotal)} inclus</div></div></div>
+    ${se.moves.length?`<table class="small" style="margin-bottom:12px"><tr><th>Heure</th><th>Mouvement</th><th>Motif</th><th class="num">Montant</th></tr>${se.moves.map(m=>`<tr><td>${fdt(m.date)}</td><td>${esc(m.type)}</td><td>${esc(m.note)}</td><td class="num">${m.type===MVT[0]?'+':'−'} ${eur(m.amount)}</td></tr>`).join('')}</table>`:''}
+    <div class="row"><button class="btn" id="mvt">Entrée / sortie d'argent</button><button class="btn" id="zx">Imprimer un X (lecture sans clôturer)</button><span style="margin-left:auto"></span><button class="btn ok big" id="clo">Clôturer la caisse</button></div></div>`}
+  else cur=`<div class="card" style="margin-bottom:18px"><div class="bigstate">La caisse est fermée.</div><p class="muted">À l'ouverture, on compte le fond de caisse billet par billet. À la clôture, on recompte le tiroir et on recopie les totaux du terminal carte : le logiciel indique tout de suite s'il manque quelque chose.</p><button class="btn ok big" id="opn">Ouvrir la caisse</button></div>`;
+  const lb=+LS.getItem('lp-lastbk')||0,bk=`<div id="bkState"></div>`+(store==='mémoire'?'':(!backupDir&&db.sales.length&&Date.now()-lb>7*864e5?`<div class="warn" style="margin-bottom:14px">Dernière sauvegarde : ${lb?fdt(lb):'jamais'}. <a href="#" onclick="go('reglages');return false">Activer la sauvegarde automatique</a></div>`:''));
+  if(backupDir)backupPermission(false).then(ok=>{const el=$('#bkState');if(el&&!ok){el.innerHTML=`<div class="warn" style="margin-bottom:14px;display:flex;gap:12px;align-items:center">La sauvegarde automatique dans « ${esc(backupDir.name)} » attend votre accord (le navigateur le redemande après chaque redémarrage). <button class="btn sm" id="bkOk">Autoriser</button></div>`;$('#bkOk').onclick=async()=>{if(await autoBackup('autorisation',true)){toast('Sauvegarde automatique active','ok');el.innerHTML=''}}}}).catch(()=>{});
+  main.innerHTML=`<h1>Caisse du jour</h1>${bk}${cur}
+  <div class="card"><h2>Clôtures précédentes</h2>${past.length?`<table><tr><th>N°</th><th>Ouverture</th><th>Clôture</th><th class="num">Ventes TTC</th><th class="num">Écart espèces</th><th class="num">Écart cartes</th><th>Commentaire</th><th></th></tr>
+   ${past.slice(0,60).map(x=>{const c=x.close||{};const cd=PAYS.filter(p=>p!=='Espèces').reduce((a,p)=>a+(c.check?.[p]!=null?c.check[p]-(c.byPay?.[p]||0):0),0);
+     return`<tr><td>${x.no||''}</td><td>${fdt(x.openedAt)}${x.event?`<div class="muted small">${esc(x.event)}</div>`:''}</td><td>${fdt(x.closedAt)}</td><td class="num">${eur(c.ttc)}</td><td class="num">${diffTxt(c.cashDiff)}</td><td class="num">${diffTxt(r2(cd))}</td><td class="small">${esc(c.comment||'')}</td><td><button class="btn sm" data-z="${x.id}">Z</button></td></tr>`}).join('')}</table>`:'<div class="muted">Aucune clôture pour l\'instant.</div>'}</div>`;
+  $('#opn')?.addEventListener('click',()=>openSession());$('#mvt')?.addEventListener('click',cashMove);$('#clo')?.addEventListener('click',closeSession);
+  $('#zx')?.addEventListener('click',()=>printZSession(se));
+  $$('[data-z]').forEach(b=>b.onclick=()=>printZSession(db.sessions.find(x=>x.id===b.dataset.z)))};
+
+/* ============ STOCK ============ */
+let stF={q:'',cat:'',st:'',sort:'title'};
+views.stock=()=>{
+  const cats=[...new Set(db.books.map(b=>b.category).filter(Boolean))].sort();
+  main.innerHTML=`<h1>Stock<span class="right"><button class="btn" id="imp">Importer CSV</button><button class="btn" id="exp">Exporter CSV</button><button class="btn" id="reord">Liste à recommander</button><button class="btn primary" id="nb">+ Nouveau livre</button></span></h1>
+  <div class="card" style="margin-bottom:14px"><div class="row" style="flex-wrap:nowrap"><div class="scanbox"><span class="ico"></span><input id="scan" placeholder="Scannez pour ouvrir une fiche, ou filtrez par titre, auteur, éditeur…" value="${esc(stF.q)}"></div><button class="btn big" id="cam">Caméra</button></div>
+  <div class="row" style="margin-top:10px"><select id="fc" style="width:auto"><option value="">Tous les rayons</option>${cats.map(c=>`<option ${c===stF.cat?'selected':''}>${esc(c)}</option>`).join('')}</select>
+   <select id="fs" style="width:auto">${[['','Tous les états'],['low','À recommander'],['out','En rupture'],['in','En stock'],['depot','En dépôt'],['show','Liés à un spectacle']].map(([v,t])=>`<option value="${v}" ${v===stF.st?'selected':''}>${t}</option>`).join('')}</select>
+   <select id="so" style="width:auto">${[['title','Tri : titre'],['author','Tri : auteur'],['stock','Tri : stock'],['sold','Tri : meilleures ventes'],['created','Tri : derniers ajoutés']].map(([v,t])=>`<option value="${v}" ${v===stF.sort?'selected':''}>${t}</option>`).join('')}</select>
+   <span class="muted small" id="cnt" style="margin-left:auto"></span></div></div>
+  <div class="card" id="list"></div>`;
+  const inp=$('#scan');
+  onScan=c=>{c=normCode(c);const b=byCode(c);if(b){beep();openBook(b)}else unknownCode(c)};
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&isCode(inp.value)){e.preventDefault();onScan(inp.value);inp.value='';stF.q='';drawStock()}});
+  inp.addEventListener('input',()=>{if(!isCode(inp.value)){stF.q=inp.value;drawStock()}});
+  $('#cam').onclick=()=>cameraScan(onScan);
+  $('#fc').onchange=e=>{stF.cat=e.target.value;drawStock()};$('#fs').onchange=e=>{stF.st=e.target.value;drawStock()};$('#so').onchange=e=>{stF.sort=e.target.value;drawStock()};
+  $('#nb').onclick=()=>openBook(null);$('#exp').onclick=exportStock;$('#imp').onclick=importStock;$('#reord').onclick=reorderList;
+  drawStock()};
+function soldMap(){const m={};db.sales.forEach(s=>s.lines.forEach(l=>{if(l.bookId)m[l.bookId]=(m[l.bookId]||0)+l.qty}));return m}
+function drawStock(){
+  const el=$('#list');if(!el)return;
+  const unk=[...new Set(db.sales.flatMap(s=>s.lines.filter(l=>l.unknown&&l.isbn&&!byCode(l.isbn)).map(l=>l.isbn)))];
+  if(unk.length&&!$('#unk')){el.insertAdjacentHTML('beforebegin',`<div class="card" id="unk" style="margin-bottom:14px"><h2>Vendus sans fiche — à régulariser</h2><div class="row">${unk.map(c=>`<button class="btn sm" data-uk="${c}">${c}</button>`).join('')}</div><p class="muted small">Créez la fiche pour retrouver le titre et corriger le stock.</p></div>`);
+    $$('[data-uk]').forEach(b=>b.onclick=()=>openBook(null,{isbn:b.dataset.uk},bk=>{const q=db.sales.reduce((a,s)=>a+s.lines.filter(l=>l.unknown&&l.isbn===bk.isbn).reduce((x,l)=>x+l.qty,0),0);if(q)move(bk.id,-q,'Ventes sans fiche régularisées');save();$('#unk')?.remove();go('stock')}))}
+  if(!db.books.length){el.innerHTML=`<div class="empty"><p style="font-size:17px">Votre stock est vide.</p><p>Scannez un livre pour créer sa fiche (titre, auteur et couverture se remplissent tout seuls),<br>importez un fichier CSV, ou essayez avec des données d'exemple.</p>
+   <div class="row" style="justify-content:center"><button class="btn primary" onclick="openBook(null)">+ Ajouter un livre</button><button class="btn" onclick="importStock()">Importer CSV</button><button class="btn" onclick="confirmBox('Ajouter des livres et un mois de ventes fictives ? À ne pas faire sur la vraie base.',loadDemo,'Charger')">Charger des exemples</button></div></div>`;$('#cnt').textContent='';return}
+  const sm=soldMap();
+  let L=stF.q?search(stF.q,1e9):db.books.slice();
+  if(stF.cat)L=L.filter(b=>b.category===stF.cat);
+  const f={low:b=>b.stock<=(b.min??S().lowStock),out:b=>b.stock<=0,in:b=>b.stock>0,depot:b=>b.depot,show:b=>b.show}[stF.st];if(f)L=L.filter(f);
+  const so={title:(a,b)=>a.title.localeCompare(b.title,'fr'),author:(a,b)=>(a.author||'').localeCompare(b.author||'','fr'),stock:(a,b)=>a.stock-b.stock,sold:(a,b)=>(sm[b.id]||0)-(sm[a.id]||0),created:(a,b)=>(b.created||0)-(a.created||0)}[stF.sort];L.sort(so);
+  const ex=L.reduce((s,b)=>s+Math.max(0,b.stock),0);
+  $('#cnt').textContent=`${L.length} titre(s) · ${ex} exemplaire(s)`;
+  el.innerHTML=L.length?`<table><tr><th></th><th>Titre</th><th>ISBN</th><th>Rayon</th><th class="num">Prix</th><th class="num">Vendus</th><th class="num">Stock</th></tr>
+   ${L.slice(0,500).map(b=>`<tr class="click" data-id="${b.id}"><td>${coverImg(b)}</td><td><b>${esc(b.title)}</b>${b.depot?' <span class="pill tag">en dépôt</span>':''}${b.show?` <span class="pill tag">${esc(b.show)}</span>`:''}<div class="muted small">${esc(b.author)}${b.publisher?' · '+esc(b.publisher):''}</div></td>
+   <td class="small">${esc(b.isbn)}</td><td class="small">${esc(b.category)}<div class="muted">${esc(b.location)}</div></td><td class="num">${eur(b.price)}</td><td class="num">${sm[b.id]||0}</td><td class="num">${stockPill(b)}</td></tr>`).join('')}</table>${L.length>500?'<p class="muted">Affichage limité à 500 titres : affinez la recherche.</p>':''}`:'<div class="empty">Aucun livre ne correspond.</div>';
+  $$('tr[data-id]',el).forEach(tr=>tr.onclick=()=>openBook(byId(tr.dataset.id)))}
+function exportStock(){download(`stock-${dkey(Date.now())}.csv`,csv([['isbn','titre','auteur','editeur','annee','rayon','emplacement','prix_ttc','prix_achat_ht','tva','stock','seuil','fournisseur','depot','spectacle'],
+  ...db.books.map(b=>[b.isbn,b.title,b.author,b.publisher,b.year,b.category,b.location,b.price,b.cost===''?'':num(b.cost),b.vat,b.stock,b.min??'',b.supplier,b.depot?'oui':'',b.show])]))}
+function importStock(){
+  const d=modal('Importer un fichier CSV',`<p>Colonnes reconnues (1<sup>re</sup> ligne = en-têtes, séparateur ; ou ,) :<br><code class="small">isbn, titre, auteur, editeur, annee, rayon, emplacement, prix_ttc, prix_achat_ht, tva, stock, seuil, fournisseur, depot, spectacle</code></p>
+   <p class="muted small">Un ISBN déjà présent met la fiche à jour (le stock est remplacé s'il est indiqué). Astuce : exportez d'abord pour obtenir un modèle.</p><input type="file" id="ff" accept=".csv,text/csv">`,
+   [{label:'Annuler'},{label:'Importer',cls:'primary',onClick:async()=>{
+     const file=$('#ff',d).files[0];if(!file){toast('Choisissez un fichier','err');return false}
+     const rows=parseCSV(await file.text());const h=rows.shift().map(x=>norm(x).trim().replace(/[^a-z_]/g,''));
+     const g=(r,...k)=>{for(const n of k){const i=h.indexOf(n);if(i>=0&&r[i]!==undefined)return r[i].trim()}return''};
+     let a=0,u=0;rows.forEach(r=>{const isbn=normCode(g(r,'isbn','ean','code')),title=g(r,'titre','title');if(!title&&!isbn)return;
+       let b=isbn&&byCode(isbn);const st=g(r,'stock','quantite','qte');
+       const data={title:title||b?.title||'',author:g(r,'auteur','author')||b?.author||'',publisher:g(r,'editeur','publisher')||b?.publisher||'',year:g(r,'annee')||b?.year||'',category:g(r,'rayon','categorie')||b?.category||'',location:g(r,'emplacement')||b?.location||'',
+         price:g(r,'prix_ttc','prix')?r2(num(g(r,'prix_ttc','prix'))):(b?.price||0),cost:g(r,'prix_achat_ht','prix_achat')?r2(num(g(r,'prix_achat_ht','prix_achat'))):(b?.cost??''),vat:g(r,'tva')?num(g(r,'tva')):(b?.vat??S().vat),
+         min:g(r,'seuil')!==''?+g(r,'seuil'):(b?.min??null),supplier:g(r,'fournisseur')||b?.supplier||'',depot:/^(oui|1|x|yes|true)$/i.test(g(r,'depot'))||!!b?.depot,show:g(r,'spectacle')||b?.show||''};
+       if(b){Object.assign(b,data);if(st!==''){const q=parseInt(st)||0;if(q!==b.stock)move(b.id,q-b.stock,'Import CSV')}u++}
+       else{b={id:uid(),created:Date.now(),isbn,stock:0,cover:'',notes:'',...data};db.books.push(b);if(parseInt(st))move(b.id,parseInt(st),'Import CSV');a++}});
+     save();toast(`${a} livre(s) ajouté(s), ${u} mis à jour`,'ok');go('stock')}}])}
+function reorderList(){
+  const L=db.books.filter(b=>b.stock<=(b.min??S().lowStock)&&!b.depot).sort((a,b)=>(a.supplier||'').localeCompare(b.supplier||'')||a.title.localeCompare(b.title));
+  const sm=soldMap();
+  modal('À recommander',L.length?`<p class="muted small">Livres (hors dépôt) dont le stock est au seuil d'alerte ou en dessous, groupés par fournisseur.</p><table><tr><th>Fournisseur</th><th>Titre</th><th>ISBN</th><th class="num">Vendus</th><th class="num">Stock</th></tr>${L.map(b=>`<tr><td>${esc(b.supplier||'—')}</td><td>${esc(b.title)}<div class="muted small">${esc(b.author)}</div></td><td class="small">${esc(b.isbn)}</td><td class="num">${sm[b.id]||0}</td><td class="num">${stockPill(b)}</td></tr>`).join('')}</table>`:'<div class="empty">Rien à recommander pour l\'instant.</div>',
+   L.length?[{label:'Exporter CSV',onClick:()=>{download(`a-recommander-${dkey(Date.now())}.csv`,csv([['fournisseur','isbn','titre','auteur','editeur','stock','seuil','vendus_total'],...L.map(b=>[b.supplier,b.isbn,b.title,b.author,b.publisher,b.stock,b.min??S().lowStock,sm[b.id]||0])]));return false}},{label:'Fermer',cls:'primary'}]:[],{wide:true})}
+
+/* ============ RÉCEPTION ============ */
+views.reception=()=>{
+  const R=db.recv;const sups=[...new Set(db.books.map(x=>x.supplier).filter(Boolean))];
+  main.innerHTML=`<h1>Réception de livraison</h1>
+  <div class="info" style="margin-bottom:14px">Scannez chaque livre du colis : chaque scan ajoute 1 exemplaire. Validez à la fin pour mettre le stock à jour. Les réservations clients en attente sont signalées.</div>
+  <div class="card" style="margin-bottom:14px"><div class="row" style="flex-wrap:nowrap"><div style="width:260px"><label>Fournisseur</label><input id="sup" list="dls2" value="${esc(R.supplier)}" placeholder="Distributeur, éditeur…"><datalist id="dls2">${sups.map(c=>`<option value="${esc(c)}">`).join('')}</datalist></div>
+   <div style="width:190px"><label>N° bon de livraison / facture</label><input id="ref" value="${esc(R.ref||'')}"></div>
+   <div style="width:170px"><label>Type</label><select id="rtype">${RTYPES.map(t=>`<option ${t===(R.type||'Commande ferme')?'selected':''}>${t}</option>`).join('')}</select></div>
+   <div style="flex:1"><label>&nbsp;</label><div class="row" style="flex-wrap:nowrap"><div class="scanbox"><span class="ico"></span><input id="scan" placeholder="Scannez les livres reçus…"></div><button class="btn big" id="cam">Caméra</button></div></div></div><div id="sugg"></div></div>
+  <div class="card" id="rl"></div>`;
+  $('#sup').onchange=e=>{R.supplier=e.target.value;save()};$('#ref').onchange=e=>{R.ref=e.target.value;save()};$('#rtype').onchange=e=>{R.type=e.target.value;save();drawRecv()};
+  const add=b=>{const l=R.lines.find(x=>x.bookId===b.id);if(l)l.qty++;else R.lines.push({bookId:b.id,qty:1,cost:b.cost===''?'':b.cost});beep();save();drawRecv()};
+  scanInput(code=>{const b=byCode(code);if(b)add(b);else unknownCode(code,b=>{if(!b.supplier&&R.supplier){b.supplier=R.supplier;save()}add(b)})},{suggest:add});
+  drawRecv()};
+function drawRecv(){const R=db.recv,el=$('#rl');if(!el)return;
+  if(!R.lines.length){el.innerHTML='<div class="empty">Aucun livre scanné pour cette livraison.</div>';return}
+  const n=R.lines.reduce((s,l)=>s+l.qty,0),val=R.lines.reduce((s,l)=>s+l.qty*num(l.cost),0);
+  el.innerHTML=`<table><tr><th>Titre</th><th class="num">Stock actuel</th><th>Reçus</th><th class="num">Prix d'achat HT</th><th></th></tr>${R.lines.map((l,i)=>{const b=byId(l.bookId);if(!b)return'';const res=db.orders.filter(o=>o.isbn===b.isbn&&['À commander','Commandé'].includes(o.status));
+   return`<tr><td><b>${esc(b.title)}</b><div class="muted small">${esc(b.author)} · ${esc(b.isbn)}</div>${res.length?`<span class="pill low">réservé : ${res.map(o=>esc(o.client)).join(', ')}</span>`:''}</td><td class="num">${b.stock}</td>
+   <td><input type="number" data-q="${i}" value="${l.qty}" style="width:80px"></td><td class="num"><input data-c="${i}" value="${l.cost===''?'':dec(num(l.cost))}" style="width:90px;text-align:right" inputmode="decimal"></td><td><button class="btn ghost sm" data-d="${i}">✕</button></td></tr>`}).join('')}</table>
+   ${R.type==='Office'?`<div class="muted small" style="margin-top:8px">Office : retour possible du ${fd(addMonths(Date.now(),S().officeMin))} au ${fd(addMonths(Date.now(),S().officeMax))} (voir Retours).</div>`:R.type==='Dépôt'?'<div class="muted small" style="margin-top:8px">Dépôt : les fiches seront marquées « En dépôt » chez ce fournisseur (voir Dépôts).</div>':''}
+   <div class="row" style="margin-top:14px"><span><b>${n}</b> exemplaire(s) · ${R.lines.length} titre(s)${val?` · valeur d'achat ${eur(val)} HT`:''}</span><span style="margin-left:auto"></span><button class="btn" id="rc">Tout annuler</button><button class="btn ok big" id="rv">Valider la réception</button></div>`;
+  $$('[data-q]',el).forEach(i=>i.onchange=()=>{R.lines[+i.dataset.q].qty=parseInt(i.value)||0;save();drawRecv()});
+  $$('[data-c]',el).forEach(i=>i.onchange=()=>{R.lines[+i.dataset.c].cost=i.value===''?'':r2(num(i.value));save()});
+  $$('[data-d]',el).forEach(b=>b.onclick=()=>{R.lines.splice(+b.dataset.d,1);save();drawRecv()});
+  $('#rc').onclick=()=>confirmBox('Annuler cette réception sans modifier le stock ?',()=>{db.recv={supplier:'',lines:[]};save();go('reception')},'Oui, annuler');
+  $('#rv').onclick=()=>{let alerts=[];R.lines.forEach(l=>{const b=byId(l.bookId);if(!b||!l.qty)return;move(b.id,l.qty,`Réception ${(R.type||'Commande ferme').toLowerCase()}${R.supplier?' '+R.supplier:''}${R.ref?' ('+R.ref+')':''}`);
+      if(l.cost!=='')b.cost=l.cost;if(R.supplier&&!b.supplier)b.supplier=R.supplier;if(R.type==='Dépôt'){b.depot=true;if(R.supplier)b.supplier=R.supplier}
+      db.orders.filter(o=>o.isbn===b.isbn&&['À commander','Commandé'].includes(o.status)).forEach(o=>{o.status='Arrivé – à prévenir';alerts.push(o.client)})});
+    db.receipts.push({id:uid(),date:Date.now(),supplier:R.supplier,ref:R.ref||'',type:R.type||'Commande ferme',lines:R.lines.filter(l=>l.qty>0&&byId(l.bookId)).map(l=>({bookId:l.bookId,qty:l.qty,cost:l.cost}))});
+    const n=R.lines.reduce((s,l)=>s+l.qty,0);db.recv={supplier:'',lines:[],type:R.type};save();toast(n+' exemplaire(s) entrés en stock','ok');
+    if(alerts.length)toast('Clients à prévenir : '+alerts.join(', '));go('reception')}}
+
+/* ============ IMPRESSION A4 ============ */
+function printDoc(title,html){const f=document.createElement('iframe');f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.append(f);
+  const d=f.contentDocument;d.open();d.write(`<html><head><meta charset="utf-8"><title>${esc(title)}</title><style>body{font:11pt/1.4 Georgia,serif;color:#000;margin:0}h1{font-size:20pt;font-weight:normal;margin:0 0 4mm;border-bottom:1.5pt solid #000;padding-bottom:2mm}
+  .hd{display:flex;justify-content:space-between;gap:10mm;margin-bottom:6mm;font-size:10pt}table{width:100%;border-collapse:collapse;font-size:10pt}th{text-align:left;border-bottom:1pt solid #000;padding:3pt;font-size:8.5pt;text-transform:uppercase;letter-spacing:.05em}
+  td{border-bottom:.5pt dotted #999;padding:3pt}.n{text-align:right;font-variant-numeric:tabular-nums}tfoot td{border-top:1pt solid #000;border-bottom:0;font-weight:bold}.sig{margin-top:14mm;display:flex;gap:20mm}.sig div{flex:1;border-top:.5pt solid #000;padding-top:2mm;font-size:9pt}@page{size:A4;margin:15mm}</style></head><body>${html}</body></html>`);d.close();
+  setTimeout(()=>{f.contentWindow.focus();f.contentWindow.print();setTimeout(()=>f.remove(),2000)},250)}
+const shopHead=()=>{const st=S();return`<div><b>${esc(st.shopName)}</b><br>${esc(st.address||'').replace(/\n/g,'<br>')}${st.vatNo?'<br>TVA '+esc(st.vatNo):''}</div>`};
+const addMonths=(t,m)=>{const d=new Date(t);d.setMonth(d.getMonth()+m);return d.getTime()};
+const RTYPES=['Office','Commande ferme','Réassort','Dépôt'];
+
+/* ============ RETOURS FOURNISSEURS ============ */
+function officeLines(){ // exemplaires reçus en office, encore retournables
+  const out=[];const st=S();
+  db.receipts.filter(r=>r.type==='Office').forEach(r=>r.lines.forEach(l=>{const b=byId(l.bookId);if(!b||b.stock<=0)return;
+    const sold=db.sales.filter(s=>s.date>=r.date).reduce((a,s)=>a+s.lines.filter(x=>x.bookId===b.id).reduce((q,x)=>q+x.qty,0),0);
+    out.push({b,r,qty:l.qty,sold,from:addMonths(r.date,st.officeMin),until:addMonths(r.date,st.officeMax)})}));
+  return out.sort((a,b)=>a.until-b.until)}
+views.retours=()=>{const D=db.retDraft;const sups=[...new Set([...db.books.map(x=>x.supplier),...db.receipts.map(r=>r.supplier)].filter(Boolean))];
+  main.innerHTML=`<h1>Retours fournisseurs<span class="right"><button class="btn" id="rexp">Exporter les bons (CSV)</button></span></h1>
+  <div class="info" style="margin-bottom:14px">Préparez un bon par distributeur (ou par déposant) : scannez les livres à renvoyer, validez, imprimez le bon et glissez-le dans le carton. Le stock baisse à la validation ; notez l'avoir quand il arrive.</div>
+  <div class="card" style="margin-bottom:14px"><h2>Bon de retour en préparation</h2>
+   <div class="row" style="flex-wrap:nowrap;align-items:end"><div style="width:250px"><label>Fournisseur / déposant</label><input id="rsup" list="dlrs" value="${esc(D.supplier)}"><datalist id="dlrs">${sups.map(c=>`<option value="${esc(c)}">`).join('')}</datalist></div>
+    <div style="width:210px"><label>N° d'accord de retour</label><input id="rref" value="${esc(D.ref||'')}" placeholder="si le distributeur en donne"></div>
+    <div class="scanbox"><span class="ico"></span><input id="scan" placeholder="Scannez les livres à retourner…"></div></div><div id="sugg"></div>
+   <div id="rdl" style="margin-top:12px"></div></div>
+  <div class="card" style="margin-bottom:14px"><h2>Offices à retourner</h2><div id="offs"></div></div>
+  <div class="card"><h2>Bons de retour</h2><div id="rbons"></div></div>`;
+  $('#rsup').onchange=e=>{D.supplier=e.target.value.trim();save();drawOffices()};$('#rref').onchange=e=>{D.ref=e.target.value;save()};
+  const add=(b,q=1)=>{if(b.stock<=0){toast(`« ${b.title} » n'est plus en stock`,'err');return}if(!D.supplier&&b.supplier){D.supplier=b.supplier;$('#rsup').value=b.supplier}
+    else if(D.supplier&&b.supplier&&b.supplier!==D.supplier)toast(`Attention : « ${b.title} » vient de ${b.supplier}, pas de ${D.supplier}`,'err');
+    const l=D.lines.find(x=>x.bookId===b.id);if(l)l.qty=Math.min(b.stock,l.qty+q);else D.lines.push({bookId:b.id,qty:Math.min(q,b.stock)});beep();save();drawRetDraft()};
+  scanInput(code=>{const b=byCode(code);if(b)add(b);else{beep(true);toast('Code inconnu : impossible de retourner un livre absent du stock','err')}},{suggest:add});
+  views.retours.add=add;
+  $('#rexp').onclick=()=>{if(!db.returns.length)return toast('Aucun bon','err');download(`retours-fournisseurs-${dkey(Date.now())}.csv`,csv([['N° bon','Date','Fournisseur','Accord','Statut','ISBN','Titre','Qté','Prix achat HT','Valeur HT','Avoir reçu','Date avoir','Réf. avoir'],
+    ...db.returns.flatMap(r=>r.lines.map((l,i)=>[r.no,fd(r.date),r.supplier,r.ref||'',r.status,l.isbn,l.title,l.qty,l.cost===''?'':num(l.cost),l.cost===''?'':r2(num(l.cost)*l.qty),i?'':(r.credit?.amount??''),i?'':(r.credit?fd(r.credit.date):''),i?'':(r.credit?.ref||'')]))]))};
+  drawRetDraft();drawOffices();drawBons()};
+function drawRetDraft(){const D=db.retDraft,el=$('#rdl');if(!el)return;
+  if(!D.lines.length){el.innerHTML='<div class="muted">Aucun livre sur ce bon pour l\'instant.</div>';return}
+  const val=D.lines.reduce((a,l)=>a+num(byId(l.bookId)?.cost)*l.qty,0),n=D.lines.reduce((a,l)=>a+l.qty,0);
+  el.innerHTML=`<table><tr><th>Titre</th><th>Fournisseur</th><th class="num">En stock</th><th class="num">À retourner</th><th class="num">Prix d'achat HT</th><th></th></tr>${D.lines.map((l,i)=>{const b=byId(l.bookId);if(!b)return'';
+    return`<tr><td><b>${esc(b.title)}</b><div class="muted small">${esc(b.author)} · ${esc(b.isbn)}${b.depot?' · en dépôt':''}</div></td><td class="small">${esc(b.supplier)}</td><td class="num">${b.stock}</td><td class="num"><input type="number" min="1" max="${b.stock}" data-q="${i}" value="${l.qty}" style="width:76px;text-align:right"></td><td class="num">${b.cost===''||b.cost==null?'—':eur(num(b.cost))}</td><td><button class="btn ghost sm" data-d="${i}">✕</button></td></tr>`}).join('')}</table>
+   <div class="row" style="margin-top:12px"><span><b>${n}</b> exemplaire(s)${val?` · valeur ${eur(val)} HT`:''}</span><span style="margin-left:auto"></span><button class="btn" id="rdc">Vider</button><button class="btn ok big" id="rdv">Valider et imprimer le bon</button></div>`;
+  $$('[data-q]',el).forEach(i=>i.onchange=()=>{const l=D.lines[+i.dataset.q];l.qty=Math.max(1,Math.min(byId(l.bookId).stock,parseInt(i.value)||1));save();drawRetDraft()});
+  $$('[data-d]',el).forEach(b=>b.onclick=()=>{D.lines.splice(+b.dataset.d,1);save();drawRetDraft()});
+  $('#rdc').onclick=()=>confirmBox('Vider ce bon de retour ?',()=>{db.retDraft={supplier:D.supplier,ref:'',lines:[]};save();drawRetDraft()},'Vider');
+  $('#rdv').onclick=()=>{if(!D.supplier){toast('Indiquez le fournisseur ou le déposant','err');$('#rsup').focus();return}
+    const r={id:uid(),no:(db.returns.at(-1)?.no||0)+1,date:Date.now(),supplier:D.supplier,ref:D.ref||'',status:'Envoyé',
+      lines:D.lines.map(l=>{const b=byId(l.bookId);return{bookId:b.id,isbn:b.isbn,title:b.title,author:b.author,qty:Math.min(l.qty,b.stock),cost:b.cost===''||b.cost==null?'':num(b.cost),price:b.price,depot:!!b.depot}}).filter(l=>l.qty>0)};
+    r.lines.forEach(l=>move(l.bookId,-l.qty,`Retour fournisseur ${r.supplier} (bon n°${r.no})`));
+    db.returns.push(r);db.retDraft={supplier:'',ref:'',lines:[]};save();printReturn(r);toast(`Bon de retour n°${r.no} validé`,'ok');go('retours')}}
+function printReturn(r){const n=r.lines.reduce((a,l)=>a+l.qty,0),v=r.lines.reduce((a,l)=>a+num(l.cost)*l.qty,0);
+  printDoc('Bon de retour '+r.no,`<h1>Bon de retour n°${r.no}${r.lines.every(l=>l.depot)?' — retour de dépôt':''}</h1><div class="hd">${shopHead()}<div><b>Destinataire :</b> ${esc(r.supplier)}<br>Date : ${fd(r.date)}${r.ref?'<br>Accord de retour : '+esc(r.ref):''}</div></div>
+  <table><thead><tr><th>ISBN / EAN</th><th>Titre</th><th>Auteur</th><th class="n">Qté</th><th class="n">Prix public</th><th class="n">Prix achat HT</th></tr></thead><tbody>${r.lines.map(l=>`<tr><td>${esc(l.isbn)}</td><td>${esc(l.title)}</td><td>${esc(l.author||'')}</td><td class="n">${l.qty}</td><td class="n">${dec(l.price)}</td><td class="n">${l.cost===''?'':dec(l.cost)}</td></tr>`).join('')}</tbody>
+  <tfoot><tr><td></td><td>${r.lines.length} titre(s)</td><td></td><td class="n">${n}</td><td></td><td class="n">${v?dec(v):''}</td></tr></tfoot></table><div class="sig"><div>Préparé par</div><div>Reçu par (cachet du fournisseur)</div></div>`)}
+function drawOffices(){const el=$('#offs');if(!el)return;const D=db.retDraft,now=Date.now();
+  let L=officeLines();if(D.supplier)L=L.filter(o=>!o.b.supplier||o.b.supplier===D.supplier||o.r.supplier===D.supplier);
+  if(!L.length){el.innerHTML=`<div class="muted">Aucun office retournable${D.supplier?' pour '+esc(D.supplier):''}. Les livres reçus avec le type « Office » à la réception apparaissent ici, avec leur date limite de retour (réglable dans Réglages).</div>`;return}
+  el.innerHTML=`<table><tr><th>Titre</th><th>Reçu le</th><th class="num">Reçus</th><th class="num">Vendus depuis</th><th class="num">En stock</th><th>Retour possible</th><th></th></tr>${L.slice(0,80).map((o,i)=>{const late=now>o.until,soon=!late&&o.until-now<30*864e5,early=now<o.from;
+    return`<tr><td><b>${esc(o.b.title)}</b><div class="muted small">${esc(o.r.supplier||o.b.supplier)}</div></td><td class="small">${fd(o.r.date)}</td><td class="num">${o.qty}</td><td class="num">${o.sold}</td><td class="num">${o.b.stock}</td>
+    <td class="small">${late?`<span class="pill out">délai dépassé (${fd(o.until)})</span>`:early?`à partir du ${fd(o.from)}`:`<span class="${soon?'pill low':''}">jusqu'au ${fd(o.until)}</span>`}</td><td><button class="btn sm" data-of="${i}" ${late?'disabled':''}>+ au bon</button></td></tr>`}).join('')}</table>`;
+  $$('[data-of]',el).forEach(b=>b.onclick=()=>{const o=L[+b.dataset.of];views.retours.add(o.b,Math.min(o.b.stock,Math.max(1,o.qty-o.sold)))})}
+function drawBons(){const el=$('#rbons');if(!el)return;const L=db.returns.slice().reverse();
+  if(!L.length){el.innerHTML='<div class="muted">Aucun bon de retour.</div>';return}
+  el.innerHTML=`<table><tr><th>N°</th><th>Date</th><th>Fournisseur</th><th class="num">Ex.</th><th class="num">Valeur HT</th><th>Statut</th><th class="num">Avoir</th><th></th></tr>${L.map(r=>{const v=r2(r.lines.reduce((a,l)=>a+num(l.cost)*l.qty,0));
+    return`<tr><td>${r.no}</td><td>${fd(r.date)}</td><td>${esc(r.supplier)}${r.ref?`<div class="muted small">${esc(r.ref)}</div>`:''}</td><td class="num">${r.lines.reduce((a,l)=>a+l.qty,0)}</td><td class="num">${v?eur(v):'—'}</td>
+    <td>${r.status==='Avoir reçu'?'<span class="pill ok">avoir reçu</span>':'<span class="pill low">en attente d\'avoir</span>'}</td><td class="num">${r.credit?eur(r.credit.amount)+(v&&Math.abs(r.credit.amount-v)>=0.01?`<div class="small diffx">écart ${eur(r.credit.amount-v)}</div>`:''):''}</td>
+    <td class="num"><button class="btn sm" data-pr="${r.id}">Imprimer</button> ${r.status!=='Avoir reçu'?`<button class="btn sm" data-av="${r.id}">Avoir reçu</button>`:''}</td></tr>`}).join('')}</table>`;
+  $$('[data-pr]',el).forEach(b=>b.onclick=()=>printReturn(db.returns.find(r=>r.id===b.dataset.pr)));
+  $$('[data-av]',el).forEach(b=>b.onclick=()=>{const r=db.returns.find(x=>x.id===b.dataset.av),v=r2(r.lines.reduce((a,l)=>a+num(l.cost)*l.qty,0));
+    const d=modal(`Avoir pour le bon n°${r.no}`,`<div class="f2"><div><label>Montant de l'avoir HT</label><input id="aa" inputmode="decimal" value="${v?dec(v):''}"></div><div><label>Date</label><input id="ad" type="date" value="${dkey(Date.now())}"></div><div class="full"><label>N° / référence de l'avoir</label><input id="ar"></div></div>`,
+      [{label:'Annuler'},{label:'Enregistrer',cls:'primary',onClick:()=>{r.credit={amount:r2(num($('#aa',d).value)),date:new Date($('#ad',d).value+'T12:00').getTime(),ref:$('#ar',d).value.trim()};r.status='Avoir reçu';save();drawBons()}}])})}
+
+/* ============ DÉPÔTS ============ */
+function depositors(){return[...new Set([...db.books.filter(b=>b.depot).map(b=>b.supplier||'(sans déposant)'),...Object.keys(db.depositors)])].sort((a,b)=>a.localeCompare(b,'fr'))}
+function depotState(name){const dep=db.depositors[name]||{pct:'',contact:''},books=db.books.filter(b=>b.depot&&(b.supplier||'(sans déposant)')===name);
+  const last=db.settlements.filter(x=>x.depositor===name).at(-1),since=last?.to||0;
+  const rows=books.map(b=>{const mv=db.moves.filter(m=>m.bookId===b.id);
+    const deposited=mv.filter(m=>m.delta>0&&!/^Retour client|^Annulation/.test(m.reason)).reduce((a,m)=>a+m.delta,0);
+    const returned=mv.filter(m=>/^Retour fournisseur/.test(m.reason)).reduce((a,m)=>a-m.delta,0);
+    const lines=db.sales.flatMap(s=>s.lines.filter(l=>l.bookId===b.id).map(l=>({...l,date:s.date})));
+    const soldAll=lines.reduce((a,l)=>a+l.qty,0),open=lines.filter(l=>l.date>=since),soldOpen=open.reduce((a,l)=>a+l.qty,0),ttcOpen=r2(open.reduce((a,l)=>a+l.total,0));
+    const due=dep.pct!==''&&dep.pct!=null?r2(ttcOpen*(1-num(dep.pct)/100)):r2(num(b.cost)*soldOpen);
+    return{b,deposited,returned,soldAll,soldOpen,ttcOpen,due,open}});
+  return{dep,rows,since,last,total:r2(rows.reduce((a,r)=>a+r.due,0)),ttc:r2(rows.reduce((a,r)=>a+r.ttcOpen,0)),qty:rows.reduce((a,r)=>a+r.soldOpen,0)}}
+views.depots=()=>{const names=depositors();
+  main.innerHTML=`<h1>Dépôts<span class="right"><button class="btn" id="ndp">+ Déposant</button></span></h1>
+  <div class="info" style="margin-bottom:14px">Les livres en dépôt n'appartiennent pas à la librairie : on reverse au déposant ce qui est vendu, moins la commission. Marquez une fiche « En dépôt » (ou réceptionnez avec le type « Dépôt »), puis faites ici le relevé et le règlement.</div>
+  ${names.length?names.map((n,i)=>`<div class="card" style="margin-bottom:16px" data-dp="${i}"></div>`).join(''):'<div class="card"><div class="empty">Aucun livre en dépôt pour l\'instant.</div></div>'}
+  ${db.settlements.length?`<div class="card"><h2>Règlements effectués</h2><table><tr><th>Date</th><th>Déposant</th><th>Période</th><th class="num">Ex.</th><th class="num">Ventes TTC</th><th class="num">Reversé</th><th></th></tr>${db.settlements.slice().reverse().map(x=>`<tr><td>${fd(x.date)}</td><td>${esc(x.depositor)}</td><td class="small">${x.from?fd(x.from):'début'} → ${fd(x.to)}</td><td class="num">${x.qty}</td><td class="num">${eur(x.ttc)}</td><td class="num"><b>${eur(x.amount)}</b></td><td><button class="btn sm" data-st="${x.id}">Relevé</button></td></tr>`).join('')}</table></div>`:''}`;
+  names.forEach((n,i)=>drawDepot($(`[data-dp="${i}"]`),n));
+  $$('[data-st]').forEach(b=>b.onclick=()=>{const x=db.settlements.find(s=>s.id===b.dataset.st);printDepot(x.depositor,x)});
+  $('#ndp').onclick=()=>{const d=modal('Nouveau déposant',`<div class="f2"><div><label>Nom (éditeur, auteur…)</label><input id="dn"></div><div><label>Commission librairie %</label><input id="dc" inputmode="decimal" placeholder="ex. 30"></div></div><p class="muted small">Indiquez ensuite ce nom comme « Fournisseur » sur les fiches de ses livres, et cochez « En dépôt ».</p>`,
+    [{label:'Annuler'},{label:'Ajouter',cls:'primary',onClick:()=>{const n=$('#dn',d).value.trim();if(!n)return false;db.depositors[n]={pct:$('#dc',d).value===''?'':num($('#dc',d).value),contact:''};save();go('depots')}}])}};
+function drawDepot(el,name){const st=depotState(name),dep=st.dep;
+  el.innerHTML=`<div class="row" style="align-items:end;margin-bottom:10px"><div style="flex:1"><div style="font:400 24px var(--serif)">${esc(name)}</div><div class="muted small">${st.last?'Dernier règlement le '+fd(st.last.date):'Aucun règlement enregistré'} · relevé en cours depuis ${st.since?fd(st.since):'le début'}</div></div>
+    <div style="width:150px"><label>Commission %</label><input data-pct value="${dep.pct===''||dep.pct==null?'':dep.pct}" placeholder="sinon prix d'achat" inputmode="decimal"></div><div style="width:230px"><label>Contact</label><input data-ct value="${esc(dep.contact||'')}"></div></div>
+   ${st.rows.length?`<table><tr><th>Titre</th><th class="num">Déposés</th><th class="num">Vendus (total)</th><th class="num">Rendus</th><th class="num">En stock</th><th class="num">Vendus ce relevé</th><th class="num">Ventes TTC</th><th class="num">À reverser</th></tr>
+   ${st.rows.map(r=>`<tr><td><b>${esc(r.b.title)}</b><div class="muted small">${esc(r.b.isbn)} · ${eur(r.b.price)}</div></td><td class="num">${r.deposited}</td><td class="num">${r.soldAll}</td><td class="num">${r.returned}</td><td class="num">${stockPill(r.b)}</td><td class="num">${r.soldOpen||''}</td><td class="num">${r.ttcOpen?eur(r.ttcOpen):''}</td><td class="num">${r.due?eur(r.due):''}</td></tr>`).join('')}
+   <tr><td colspan="5"></td><td class="num"><b>${st.qty}</b></td><td class="num"><b>${eur(st.ttc)}</b></td><td class="num"><b>${eur(st.total)}</b></td></tr></table>
+   <div class="row" style="margin-top:12px"><button class="btn" data-a="print">Imprimer le relevé</button><button class="btn" data-a="csv">Exporter CSV</button><button class="btn" data-a="ret">Rendre les invendus…</button><span style="margin-left:auto"></span><button class="btn ok" data-a="pay" ${st.total?'':'disabled'}>Marquer « réglé » (${eur(st.total)})</button></div>`:'<div class="muted">Aucun livre de ce déposant n\'est marqué « En dépôt ».</div>'}`;
+  const save1=()=>{db.depositors[name]={pct:$('[data-pct]',el).value.trim()===''?'':num($('[data-pct]',el).value),contact:$('[data-ct]',el).value.trim()};save();drawDepot(el,name)};
+  $('[data-pct]',el).onchange=save1;$('[data-ct]',el).onchange=save1;
+  $('[data-a="print"]',el)?.addEventListener('click',()=>printDepot(name));
+  $('[data-a="csv"]',el)?.addEventListener('click',()=>download(`depot-${norm(name).replace(/[^a-z0-9]+/g,'-')}-${dkey(Date.now())}.csv`,csv([['ISBN','Titre','Prix TTC','Déposés','Vendus total','Rendus','En stock','Vendus ce relevé','Ventes TTC','À reverser'],...st.rows.map(r=>[r.b.isbn,r.b.title,r.b.price,r.deposited,r.soldAll,r.returned,r.b.stock,r.soldOpen,r.ttcOpen,r.due])])));
+  $('[data-a="ret"]',el)?.addEventListener('click',()=>{db.retDraft={supplier:name,ref:'',lines:st.rows.filter(r=>r.b.stock>0).map(r=>({bookId:r.b.id,qty:r.b.stock}))};save();toast('Bon de retour préparé : ajustez les quantités puis validez','ok');go('retours')});
+  $('[data-a="pay"]',el)?.addEventListener('click',()=>confirmBox(`Enregistrer le règlement de <b>${eur(st.total)}</b> à ${esc(name)} ? Le prochain relevé repartira d'aujourd'hui.`,()=>{
+    const x={id:uid(),depositor:name,date:Date.now(),from:st.since,to:Date.now(),qty:st.qty,ttc:st.ttc,amount:st.total,pct:dep.pct,lines:st.rows.filter(r=>r.soldOpen).map(r=>({isbn:r.b.isbn,title:r.b.title,qty:r.soldOpen,ttc:r.ttcOpen,due:r.due}))};
+    db.settlements.push(x);save();printDepot(name,x);toast('Règlement enregistré','ok');go('depots')},'Enregistrer'))}
+function printDepot(name,x){const st=depotState(name);const lines=x?x.lines:st.rows.filter(r=>r.soldOpen).map(r=>({isbn:r.b.isbn,title:r.b.title,qty:r.soldOpen,ttc:r.ttcOpen,due:r.due}));
+  const stock=x?null:st.rows;const pct=x?x.pct:st.dep.pct;
+  printDoc('Relevé de dépôt',`<h1>Relevé de dépôt${x?' — réglé':''}</h1><div class="hd">${shopHead()}<div><b>Déposant :</b> ${esc(name)}<br>Période : ${(x?x.from:st.since)?fd(x?x.from:st.since):'début'} → ${fd(x?x.to:Date.now())}<br>${pct!==''&&pct!=null?'Commission librairie : '+pct+' %':'Reversement au prix d\'achat convenu'}</div></div>
+  <table><thead><tr><th>ISBN</th><th>Titre</th><th class="n">Vendus</th><th class="n">Ventes TTC</th><th class="n">À reverser</th></tr></thead><tbody>${lines.map(l=>`<tr><td>${esc(l.isbn)}</td><td>${esc(l.title)}</td><td class="n">${l.qty}</td><td class="n">${dec(l.ttc)}</td><td class="n">${dec(l.due)}</td></tr>`).join('')||'<tr><td colspan="5">Aucune vente sur la période.</td></tr>'}</tbody>
+  <tfoot><tr><td></td><td>Total</td><td class="n">${lines.reduce((a,l)=>a+l.qty,0)}</td><td class="n">${dec(lines.reduce((a,l)=>a+l.ttc,0))}</td><td class="n">${dec(lines.reduce((a,l)=>a+l.due,0))} €</td></tr></tfoot></table>
+  ${stock?`<h1 style="font-size:13pt;margin-top:8mm">Stock en dépôt à ce jour</h1><table><thead><tr><th>Titre</th><th class="n">Déposés</th><th class="n">Vendus</th><th class="n">Rendus</th><th class="n">En stock</th></tr></thead><tbody>${stock.map(r=>`<tr><td>${esc(r.b.title)}</td><td class="n">${r.deposited}</td><td class="n">${r.soldAll}</td><td class="n">${r.returned}</td><td class="n">${r.b.stock}</td></tr>`).join('')}</tbody></table>`:''}
+  <div class="sig"><div>Pour la librairie</div><div>Pour le déposant</div></div>`)}
+
+/* ============ INVENTAIRE ============ */
+views.inventaire=()=>{
+  if(!db.inv){main.innerHTML=`<h1>Inventaire</h1><div class="card"><p>L'inventaire consiste à scanner tous les livres présents en rayon pour corriger les écarts avec le stock théorique (ventes oubliées, vols, erreurs).</p>
+   <p class="muted">Vous pouvez l'interrompre et le reprendre plus tard : le comptage est sauvegardé. Faites-le rayon par rayon si vous préférez.</p><button class="btn primary big" id="st">Commencer un inventaire</button></div>`;
+   $('#st').onclick=()=>{db.inv={started:Date.now(),counts:{}};save();go('inventaire')};return}
+  const cats=[...new Set(db.books.map(b=>b.category).filter(Boolean))].sort();
+  main.innerHTML=`<h1>Inventaire en cours<span class="muted small" style="font-weight:400">commencé le ${fdt(db.inv.started)}</span></h1>
+  <div class="card" style="margin-bottom:14px"><div class="row" style="flex-wrap:nowrap"><div class="scanbox"><span class="ico"></span><input id="scan" placeholder="Scannez chaque exemplaire…"></div><button class="btn big" id="cam">Caméra</button></div><div id="sugg"></div></div>
+  <div class="card" id="il"></div>
+  <div class="card" style="margin-top:14px"><h2>Terminer</h2><div class="row"><label class="inline"><input type="checkbox" id="zero"> Mettre à 0 les livres non scannés</label><select id="zc" style="width:auto"><option value="">de tous les rayons</option>${cats.map(c=>`<option>${esc(c)}</option>`).join('')}</select>
+   <span style="margin-left:auto"></span><button class="btn" id="ic">Abandonner</button><button class="btn ok big" id="ia">Appliquer les écarts</button></div></div>`;
+  const add=b=>{db.inv.base??={};if(db.inv.base[b.id]===undefined)db.inv.base[b.id]=b.stock;db.inv.counts[b.id]=(db.inv.counts[b.id]||0)+1;beep();save();drawInv(b.id)};
+  scanInput(code=>{const b=byCode(code);if(b)add(b);else unknownCode(code,b=>{add(b)})},{suggest:add});
+  $('#ic').onclick=()=>confirmBox('Abandonner cet inventaire ? Le stock ne sera pas modifié.',()=>{db.inv=null;save();go('inventaire')},'Abandonner');
+  $('#ia').onclick=()=>{const C=db.inv.counts,zero=$('#zero').checked,zc=$('#zc').value;let ch=0;
+    const B=db.inv.base||{};db.books.forEach(b=>{let c=C[b.id];if(c===undefined){if(!zero||(zc&&b.category!==zc))return;c=0}const dlt=c-(B[b.id]??b.stock);if(dlt){move(b.id,dlt,'Inventaire');ch++}});
+    db.inv=null;save();toast(`Inventaire appliqué : ${ch} fiche(s) corrigée(s)`,'ok');go('stock')};
+  drawInv()};
+function drawInv(hl){const el=$('#il');if(!el)return;const C=db.inv.counts;const ids=Object.keys(C);
+  if(!ids.length){el.innerHTML='<div class="empty">Aucun livre compté pour l\'instant.</div>';return}
+  const tot=ids.reduce((s,i)=>s+C[i],0),diff=ids.filter(i=>byId(i)&&C[i]!==((db.inv.base||{})[i]??byId(i).stock)).length;
+  el.innerHTML=`<p><b>${tot}</b> exemplaire(s) comptés · ${ids.length} titre(s) · <span style="color:var(--warn)">${diff} écart(s)</span></p><table><tr><th>Titre</th><th class="num">Théorique</th><th class="num">Compté</th><th class="num">Écart</th></tr>
+  ${ids.map(byId).filter(Boolean).sort((a,b)=>a.id===hl?-1:b.id===hl?1:a.title.localeCompare(b.title)).map(b=>{const base=(db.inv.base||{})[b.id]??b.stock,d=C[b.id]-base;return`<tr ${b.id===hl?'style="background:#fffbe6"':''}><td><b>${esc(b.title)}</b><div class="muted small">${esc(b.category)} · ${esc(b.isbn)}</div></td><td class="num">${base}</td><td class="num"><input type="number" data-i="${b.id}" value="${C[b.id]}" style="width:80px;text-align:right"></td><td class="num" style="color:${d?'var(--accent)':'var(--ok)'}"><b>${d>0?'+':''}${d}</b></td></tr>`}).join('')}</table>`;
+  $$('[data-i]',el).forEach(i=>i.onchange=()=>{C[i.dataset.i]=Math.max(0,parseInt(i.value)||0);save();drawInv()})}
+
+/* ============ RÉSERVATIONS ============ */
+let resAll=false;
+views.reservations=()=>{
+  main.innerHTML=`<h1>Réservations & commandes clients<span class="right"><label class="inline"><input type="checkbox" id="all" ${resAll?'checked':''}> Voir aussi terminées</label><button class="btn primary" id="nr">+ Nouvelle réservation</button></span></h1><div class="card" id="rl"></div>`;
+  $('#all').onchange=e=>{resAll=e.target.checked;drawRes()};$('#nr').onclick=()=>openRes();drawRes()};
+function drawRes(){const el=$('#rl');let L=db.orders.slice().reverse();if(!resAll)L=L.filter(o=>!['Retiré','Annulé'].includes(o.status));
+  if(!L.length){el.innerHTML='<div class="empty">Aucune réservation en cours.<br><span class="small">Quand un client demande un livre absent, enregistrez-le ici : il sera signalé automatiquement à la réception du colis.</span></div>';return}
+  el.innerHTML=`<table><tr><th>Date</th><th>Client</th><th>Livre</th><th>Statut</th><th></th></tr>${L.map(o=>{const b=o.isbn&&byCode(o.isbn);return`<tr><td class="small">${fd(o.date)}</td><td><b>${esc(o.client)}</b><div class="muted small">${esc(o.phone)} ${esc(o.email)}</div></td>
+   <td>${o.qty>1?o.qty+'× ':''}${esc(o.title)}<div class="muted small">${esc(o.isbn)}${b?' · en stock : '+b.stock:''}${o.notes?' · '+esc(o.notes):''}${o.paid?' · <b>déjà payé</b>':''}</div></td>
+   <td><select data-s="${o.id}" style="width:auto;${o.status==='Arrivé – à prévenir'?'background:var(--warn-soft);font-weight:700':''}">${RESA.map(s=>`<option ${s===o.status?'selected':''}>${s}</option>`).join('')}</select></td>
+   <td class="num">${b&&!o.paid?`<button class="btn sm" data-c="${o.id}">→ Caisse</button> `:''}<button class="btn sm" data-e="${o.id}">Modifier</button></td></tr>`}).join('')}</table>`;
+  $$('[data-s]',el).forEach(s=>s.onchange=()=>{db.orders.find(o=>o.id===s.dataset.s).status=s.value;save();drawRes()});
+  $$('[data-e]',el).forEach(b=>b.onclick=()=>openRes(db.orders.find(o=>o.id===b.dataset.e)));
+  $$('[data-c]',el).forEach(b=>b.onclick=()=>{const o=db.orders.find(x=>x.id===b.dataset.c);const bk=byCode(o.isbn);for(let i=0;i<(o.qty||1);i++)addToCart(bk);const cl=db.cart.find(x=>x.bookId===bk.id);if(cl)cl.orderId=o.id;save();go('caisse')})}
+function openRes(o){const isNew=!o;o=o||{id:uid(),date:Date.now(),client:'',phone:'',email:'',isbn:'',title:'',qty:1,status:'À commander',notes:'',paid:false};
+  const d=modal(isNew?'Nouvelle réservation':'Réservation',`<div class="f2"><div><label>Client *</label><input id="c" value="${esc(o.client)}"></div><div><label>Téléphone</label><input id="p" value="${esc(o.phone)}"></div>
+  <div class="full"><label>E-mail</label><input id="e" value="${esc(o.email)}"></div>
+  <div><label>ISBN</label><div class="row" style="flex-wrap:nowrap"><input id="i" value="${esc(o.isbn)}"><button class="btn" id="li">Chercher</button></div></div><div><label>Quantité</label><input id="q" type="number" value="${o.qty}"></div>
+  <div class="full"><label>Titre *</label><input id="t" value="${esc(o.title)}"></div>
+  <div><label>Statut</label><select id="s">${RESA.map(s=>`<option ${s===o.status?'selected':''}>${s}</option>`).join('')}</select></div><div style="align-self:end;padding-bottom:9px"><label class="inline"><input type="checkbox" id="pd" ${o.paid?'checked':''}> Déjà payé</label></div>
+  <div class="full"><label>Notes</label><input id="n" value="${esc(o.notes)}"></div></div>`,
+  [...(!isNew?[{label:'Supprimer',cls:'danger',left:true,onClick:()=>{db.orders=db.orders.filter(x=>x.id!==o.id);save();drawRes()}}]:[]),{label:'Annuler'},{label:'Enregistrer',cls:'primary',onClick:()=>{
+    const v=k=>$('#'+k,d).value.trim();if(!v('c')||!v('t')){toast('Client et titre obligatoires','err');return false}
+    Object.assign(o,{client:v('c'),phone:v('p'),email:v('e'),isbn:normCode(v('i')),title:v('t'),qty:parseInt(v('q'))||1,status:v('s'),notes:v('n'),paid:$('#pd',d).checked});
+    if(isNew)db.orders.push(o);save();toast('Réservation enregistrée','ok');drawRes()}}]);
+  const look=async()=>{const c=normCode($('#i',d).value);if(!c)return;$('#i',d).value=c;const b=byCode(c);if(b){$('#t',d).value=b.title+(b.author?' — '+b.author:'');if(b.stock>0)toast(`En stock : ${b.stock} exemplaire(s) !`,'ok');return}const r=await lookupISBN(c);if(r.title)$('#t',d).value=r.title+(r.author?' — '+r.author:'');else toast('Titre introuvable en ligne','err')};
+  $('#li',d).onclick=look;$('#i',d).onkeydown=e=>{if(e.key==='Enter')look()};setTimeout(()=>$('#c',d).focus(),50)}
+
+/* ============ RAPPORTS ============ */
+let rp='today',rFrom='',rTo='';
+function range(p){const n=new Date(),D=(y,m,d)=>new Date(y,m,d).getTime(),Y=n.getFullYear(),M=n.getMonth(),T=n.getDate();let a,b=D(Y,M,T+1);
+  if(p==='today')a=D(Y,M,T);else if(p==='yesterday'){a=D(Y,M,T-1);b=D(Y,M,T)}else if(p==='7')a=D(Y,M,T-6);else if(p==='30')a=D(Y,M,T-29);
+  else if(p==='month')a=D(Y,M,1);else if(p==='lastmonth'){a=D(Y,M-1,1);b=D(Y,M,1)}else if(p==='quarter')a=D(Y,Math.floor(M/3)*3,1);else if(p==='year')a=D(Y,0,1);
+  else if(p==='custom'){a=rFrom?new Date(rFrom+'T00:00').getTime():0;if(rTo){const t=new Date(rTo+'T00:00');b=D(t.getFullYear(),t.getMonth(),t.getDate()+1)}}else a=0;
+  return[a,b]}
+const PER=[['today',"Aujourd'hui"],['yesterday','Hier'],['7','7 jours'],['30','30 jours'],['month','Ce mois'],['lastmonth','Mois dernier'],['quarter','Ce trimestre'],['year','Cette année'],['all','Tout'],['custom','Personnalisé…']];
+function periodBar(id){return`<div class="row"><select id="${id}" style="width:auto">${PER.map(([v,t])=>`<option value="${v}" ${v===rp?'selected':''}>${t}</option>`).join('')}</select>
+  <span id="cus" ${rp==='custom'?'':'hidden'}><input type="date" id="rf" value="${rFrom}" style="width:auto"> → <input type="date" id="rt" value="${rTo}" style="width:auto"></span></div>`}
+function bindPeriod(id,redraw){$('#'+id).onchange=e=>{rp=e.target.value;$('#cus').hidden=rp!=='custom';redraw()};$('#rf').onchange=e=>{rFrom=e.target.value;redraw()};$('#rt').onchange=e=>{rTo=e.target.value;redraw()}}
+const inRange=([a,b])=>db.sales.filter(s=>s.date>=a&&s.date<b);
+function stats(L){const o={ttc:0,n:0,items:0,cost:0,pay:{},tarif:{},vat:{},top:{},cat:{},day:{},depot:{}};
+  L.forEach(s=>{o.ttc+=s.total;if(s.type==='vente')o.n++;payParts(s).forEach(p=>o.pay[p.method]=r2((o.pay[p.method]||0)+p.amount));if(s.tarif){o.tarif[s.tarif]=(o.tarif[s.tarif]||0)+s.total}
+    s.lines.forEach(l=>{o.items+=l.qty;if(num(l.cost)>0){o.cost+=num(l.cost)*l.qty;o.htc=(o.htc||0)+l.total/(1+l.vat/100)}const k=l.bookId||'_'+l.title;o.top[k]??={title:l.title,qty:0,ttc:0};o.top[k].qty+=l.qty;o.top[k].ttc+=l.total;
+      o.vat[l.vat]=(o.vat[l.vat]||0)+l.total;const b=l.bookId&&byId(l.bookId);const c=b?.category||(l.bookId?'Sans rayon':'Divers');o.cat[c]=(o.cat[c]||0)+l.total;
+      if(l.depot){const sp=l.supplier||'(fournisseur ?)';o.depot[sp]??=[];o.depot[sp].push({...l,date:s.date})}});
+    const dk=dkey(s.date);o.day[dk]=(o.day[dk]||0)+s.total});
+  o.ttc=r2(o.ttc);o.ht=r2(Object.entries(o.vat).reduce((s,[v,t])=>s+t/(1+v/100),0));return o}
+views.rapports=()=>{
+  main.innerHTML=`<h1>Rapports<span class="right">${periodBar('per')}<button class="btn" id="z">Imprimer le Z de caisse</button></span></h1><div id="rep"></div>`;
+  bindPeriod('per',drawRep);$('#z').onclick=printZ;drawRep()};
+function drawRep(){const rg=range(rp),o=stats(inRange(rg));
+  const sv=db.books.reduce((a,b)=>{const q=Math.max(0,b.stock);a.q+=q;a.ttc+=q*b.price;a.cost+=q*(b.cost!==''&&b.cost!=null?num(b.cost):b.price/(1+b.vat/100)*0.65);return a},{q:0,ttc:0,cost:0});
+  const hasCost=db.books.some(b=>b.cost!==''&&b.cost!=null);
+  const days=[];if(rp!=='all'&&rp!=='today'&&rp!=='yesterday'){for(let x=new Date(rg[0]);x.getTime()<rg[1]&&days.length<400;x.setDate(x.getDate()+1))days.push(dkey(x))}
+  const mx=Math.max(1,...days.map(d=>o.day[d]||0));
+  const top=Object.values(o.top).sort((a,b)=>b.qty-a.qty).slice(0,12);
+  $('#rep').innerHTML=`<div class="kpis">
+   <div class="card kpi"><div class="l">Chiffre d'affaires TTC</div><div class="v">${eur(o.ttc)}</div></div>
+   <div class="card kpi"><div class="l">HT</div><div class="v">${eur(o.ht)}</div></div>
+   <div class="card kpi"><div class="l">Ventes</div><div class="v">${o.n}</div></div>
+   <div class="card kpi"><div class="l">Panier moyen</div><div class="v">${eur(o.n?o.ttc/o.n:0)}</div></div>
+   <div class="card kpi"><div class="l">Articles vendus</div><div class="v">${o.items}</div></div>
+   <div class="card kpi"><div class="l">Marge brute estimée</div><div class="v">${o.cost?eur(o.htc-o.cost):'—'}</div><div class="muted small">${o.cost?'sur '+eur(o.htc)+' HT de ventes dont le prix d\'achat est connu':'indiquez les prix d\'achat'}</div></div></div>
+  ${days.length>1?`<div class="card" style="margin-bottom:16px"><h2>Ventes par jour</h2><div class="bars">${days.map(d=>`<div style="height:${(o.day[d]||0)/mx*100}%" data-t="${new Date(d).toLocaleDateString('fr-BE',{weekday:'short',day:'numeric',month:'short'})} : ${eur(o.day[d]||0)}"></div>`).join('')}</div></div>`:''}
+  <div class="two"><div class="card"><h2>Meilleures ventes</h2>${top.length?`<table><tr><th>Titre</th><th class="num">Qté</th><th class="num">CA</th></tr>${top.map(t=>`<tr><td>${esc(t.title)}</td><td class="num">${t.qty}</td><td class="num">${eur(t.ttc)}</td></tr>`).join('')}</table>`:'<div class="muted">Aucune vente sur la période.</div>'}</div>
+   <div class="grid"><div class="card"><h2>Par moyen de paiement</h2><table>${Object.entries(o.pay).map(([p,v])=>`<tr><td>${esc(p)}</td><td class="num">${eur(v)}</td></tr>`).join('')||'<tr><td class="muted">—</td></tr>'}</table></div>
+    ${Object.keys(o.tarif).length?`<div class="card"><h2>Tarifs réduits</h2><table>${Object.entries(o.tarif).map(([p,v])=>`<tr><td>${esc(p)}</td><td class="num">${eur(v)}</td></tr>`).join('')}</table></div>`:''}
+    <div class="card"><h2>Par rayon</h2><table>${Object.entries(o.cat).sort((a,b)=>b[1]-a[1]).map(([p,v])=>`<tr><td>${esc(p)}</td><td class="num">${eur(v)}</td></tr>`).join('')||'<tr><td class="muted">—</td></tr>'}</table></div>
+    <div class="card"><h2>Valeur du stock</h2><table><tr><td>Exemplaires</td><td class="num">${sv.q}</td></tr><tr><td>Valeur au prix de vente TTC</td><td class="num">${eur(sv.ttc)}</td></tr><tr><td>Valeur d'achat ${hasCost?'(estimée si manquante)':'(estimée à 35 % de remise)'}</td><td class="num">${eur(sv.cost)}</td></tr></table></div></div></div>
+  ${Object.keys(o.depot).length?`<div class="card" style="margin-top:16px"><h2>Livres en dépôt vendus — à reverser</h2><p class="muted small">Pour faire le relevé de dépôt à chaque fournisseur sur la période.</p>${Object.entries(o.depot).map(([sp,L])=>{const q=L.reduce((a,l)=>a+l.qty,0),t=L.reduce((a,l)=>a+l.total,0),c=L.reduce((a,l)=>a+num(l.cost)*l.qty,0);return`<details style="margin:6px 0"><summary><b>${esc(sp)}</b> — ${q} ex. · ${eur(t)} TTC${c?' · à reverser '+eur(c)+' HT':''}</summary><table class="small">${L.map(l=>`<tr><td>${fd(l.date)}</td><td>${esc(l.title)}</td><td class="num">${l.qty}</td><td class="num">${eur(l.total)}</td></tr>`).join('')}</table></details>`}).join('')}</div>`:''}`}
+function printZ(){const rg=range(rp),L=inRange(rg),o=stats(L);const st=S();const lbl=PER.find(p=>p[0]===rp)[1];
+  printHTML(`<h3>${esc(st.shopName)}</h3><div class="c b">RAPPORT DE CAISSE</div><div class="c">${lbl} — imprimé le ${fdt(Date.now())}</div><hr>
+  <div class="r"><span>Nombre de ventes</span><span>${o.n}</span></div><div class="r"><span>Retours</span><span>${L.filter(s=>s.type==='retour').length}</span></div><div class="r"><span>Articles</span><span>${o.items}</span></div><hr>
+  ${Object.entries(o.pay).map(([p,v])=>`<div class="r"><span>${esc(p)}</span><span>${dec(v)}</span></div>`).join('')}<hr>
+  ${vatSplit(L.flatMap(s=>s.lines)).map(v=>`<div class="r"><span>TVA ${v.vat}% : HT ${dec(v.ht)}</span><span>TVA ${dec(v.tva)}</span></div>`).join('')}<hr>
+  <div class="r b" style="font-size:15px"><span>TOTAL TTC</span><span>${dec(o.ttc)} €</span></div><hr><div>Fond de caisse : ...........</div><div>Espèces comptées : ...........</div><div>Signature : ...........</div>`)}
+
+/* ============ COMPTABILITÉ ============ */
+views.compta=()=>{
+  const A=S().acc;
+  main.innerHTML=`<h1>Export comptable<span class="right">${periodBar('per')}</span></h1>
+  <div class="info" style="margin-bottom:14px">Fichiers CSV (séparateur « ; », virgule décimale) lisibles par Excel / Numbers et importables dans la plupart des logiciels comptables. Les numéros de compte (plan comptable PCMN) se règlent dans <a href="#" id="toSet">Réglages</a> : faites-les valider par votre comptable.</div>
+  <div id="cs" class="kpis"></div>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">
+   <div class="card"><h2>1. Journal des recettes (par jour)</h2><p class="muted small">Une ligne par jour : TTC, HT et TVA par taux, encaissements par moyen de paiement. C'est le document le plus demandé par les comptables pour une caisse.</p><button class="btn primary" data-x="daily">Télécharger</button></div>
+   <div class="card"><h2>2. Journal des ventes (par ticket)</h2><p class="muted small">Une ligne par ticket ou retour : n°, date, mode de paiement, HT/TVA par taux, total.</p><button class="btn primary" data-x="tickets">Télécharger</button></div>
+   <div class="card"><h2>3. Écritures comptables</h2><p class="muted small">Écritures en partie double par jour (débit trésorerie / crédit ventes 70x et TVA 451), journal « ${esc(A.journal)} ». Équilibrées au centime.</p><button class="btn primary" data-x="entries">Télécharger</button></div>
+   <div class="card"><h2>4. Détail des lignes vendues</h2><p class="muted small">Chaque article vendu : ISBN, titre, rayon, quantité, prix, remise, TVA, prix d'achat, dépôt.</p><button class="btn primary" data-x="lines">Télécharger</button></div>
+   <div class="card"><h2>5. Mouvements de stock</h2><p class="muted small">Entrées (réceptions), sorties (ventes), corrections, inventaire.</p><button class="btn primary" data-x="moves">Télécharger</button></div>
+   <div class="card"><h2>6. Inventaire valorisé (aujourd'hui)</h2><p class="muted small">Stock actuel valorisé au prix d'achat HT, pour le bilan de fin d'exercice. Les livres en dépôt sont séparés (ils n'appartiennent pas à la librairie).</p><button class="btn primary" data-x="valo">Télécharger</button></div>
+   <div class="card"><h2>7. Journal de caisse (clôtures)</h2><p class="muted small">Chaque ouverture / clôture : fond de caisse, espèces attendues et comptées, écarts, totaux du terminal carte, dépôts en banque, entrées et sorties d'argent.</p><button class="btn primary" data-x="caisse">Télécharger</button></div>
+   <div class="card"><h2>8. Retours fournisseurs et avoirs</h2><p class="muted small">Bons de retour de la période, valeur au prix d'achat, avoirs reçus et écarts. Pour pointer les notes de crédit des distributeurs.</p><button class="btn primary" data-x="avoirs">Télécharger</button></div>
+   <div class="card"><h2>9. Règlements de dépôts</h2><p class="muted small">Sommes reversées aux déposants (éditeurs, auteurs) sur la période.</p><button class="btn primary" data-x="depots">Télécharger</button></div>
+  </div>`;
+  $('#toSet').onclick=e=>{e.preventDefault();go('reglages')};
+  const draw=()=>{const L=inRange(range(rp)),o=stats(L),v=vatSplit(L.flatMap(s=>s.lines));
+    $('#cs').innerHTML=`<div class="card kpi"><div class="l">Total TTC</div><div class="v">${eur(o.ttc)}</div></div><div class="card kpi"><div class="l">Total HT</div><div class="v">${eur(v.reduce((a,x)=>a+x.ht,0))}</div></div>${v.map(x=>`<div class="card kpi"><div class="l">TVA ${x.vat} %</div><div class="v">${eur(x.tva)}</div><div class="muted small">sur ${eur(x.ht)} HT</div></div>`).join('')}<div class="card kpi"><div class="l">Tickets</div><div class="v">${L.length}</div></div>`};
+  bindPeriod('per',draw);draw();
+  $$('[data-x]').forEach(b=>b.onclick=()=>exportCompta(b.dataset.x))};
+const RATES=[6,21,0];
+function exportCompta(kind){
+  const rg=range(rp),L=inRange(rg).sort((a,b)=>a.date-b.date),A=S().acc;
+  const tag=rp==='custom'?`${rFrom||'debut'}_${rTo||'fin'}`:rp==='all'?'tout':`${dkey(rg[0])}_${dkey(rg[1]-1)}`;
+  if(!L.length&&!['moves','valo','caisse','avoirs','depots'].includes(kind)){toast('Aucune vente sur la période choisie','err');return}
+  const vrow=lines=>{const v=vatSplit(lines);return RATES.flatMap(r=>{const x=v.find(y=>y.vat===r)||{ht:0,tva:0};return r?[x.ht,x.tva]:[x.ht]})};
+  const vhead=RATES.flatMap(r=>r?[`HT ${r}%`,`TVA ${r}%`]:[`HT ${r}%`]);
+  if(kind==='tickets'){download(`journal-ventes-${tag}.csv`,csv([['Date','Heure','N° ticket','Type','Réf. vente','Paiement',...vhead,'Total TVA','Total TTC'],
+    ...L.map(s=>{const v=vatSplit(s.lines);return[fd(s.date),new Date(s.date).toLocaleTimeString('fr-BE',{hour:'2-digit',minute:'2-digit'}),s.no,s.type,s.ref||'',s.pay,...vrow(s.lines),r2(v.reduce((a,x)=>a+x.tva,0)),s.total]})]))}
+  if(kind==='daily'){const D={};L.forEach(s=>{(D[dkey(s.date)]??=[]).push(s)});
+    download(`journal-recettes-${tag}.csv`,csv([['Date','Nb tickets',...vhead,'Total TVA','Total TTC',...PAYS],
+      ...Object.entries(D).map(([d,ss])=>{const lines=ss.flatMap(s=>s.lines),v=vatSplit(lines),t=r2(ss.reduce((a,s)=>a+s.total,0));return[fd(d+'T12:00'),ss.length,...vrow(lines),r2(v.reduce((a,x)=>a+x.tva,0)),t,...PAYS.map(p=>payTotal(ss,p))]})]))}
+  if(kind==='entries'){const D={};L.forEach(s=>{(D[dkey(s.date)]??=[]).push(s)});const rows=[['Journal','Date','Pièce','Compte','Libellé','Débit','Crédit']];let piece=1;
+    Object.entries(D).forEach(([d,ss])=>{const date=fd(d+'T12:00'),pc=A.journal+'-'+d.replace(/-/g,''),lib='Recettes caisse '+date,es=[];
+      PAYS.forEach(p=>{const t=payTotal(ss,p);if(t)es.push([A.pay[p]||'',lib+' – '+p,t,0])});
+      vatSplit(ss.flatMap(s=>s.lines)).forEach(v=>{if(v.ht)es.push([A['sales'+v.vat]||'',`Ventes ${v.vat}% – `+date,0,v.ht]);if(v.tva)es.push([A['vat'+v.vat]||'',`TVA ${v.vat}% – `+date,0,v.tva])});
+      // remet en positif côté opposé si négatif (journée de retours)
+      es.forEach(([c,l,db_,cr])=>{let D_=db_,C_=cr;if(D_<0){C_=-D_;D_=0}if(C_<0){D_=-C_;C_=0}rows.push([A.journal,date,pc,c,l,D_||'',C_||''])});piece++});
+    download(`ecritures-${A.journal}-${tag}.csv`,csv(rows))}
+  if(kind==='lines'){download(`lignes-vendues-${tag}.csv`,csv([['Date','N° ticket','Type','Paiement','ISBN','Titre','Rayon','Qté','Prix unitaire TTC','Remise %','Total TTC','Taux TVA','HT','TVA','Prix achat HT unitaire','Dépôt','Fournisseur'],
+    ...L.flatMap(s=>s.lines.map(l=>{const ht=r2(l.total/(1+l.vat/100));const b=l.bookId&&byId(l.bookId);return[fd(s.date),s.no,s.type,s.pay,l.isbn,l.title,b?.category||'',l.qty,l.price,l.disc||0,l.total,l.vat,ht,r2(l.total-ht),l.cost===''?'':num(l.cost),l.depot?'oui':'',l.supplier||b?.supplier||'']}))]))}
+  if(kind==='moves'){const M=db.moves.filter(m=>m.date>=rg[0]&&m.date<rg[1]);if(!M.length){toast('Aucun mouvement sur la période','err');return}
+    download(`mouvements-stock-${tag}.csv`,csv([['Date','ISBN','Titre','Mouvement','Quantité','Stock après','Prix achat HT','Valeur HT'],...M.map(m=>{const b=byId(m.bookId)||{};const c=b.cost===''||b.cost==null?'':num(b.cost);return[fdt(m.date),b.isbn||'',b.title||'(supprimé)',m.reason,m.delta,m.after??'',c,c===''?'':r2(c*m.delta)]})]))}
+  if(kind==='avoirs'){const RR=db.returns.filter(r=>r.date>=rg[0]&&r.date<rg[1]);if(!RR.length){toast('Aucun bon de retour sur la période','err');return}
+    download(`retours-avoirs-${tag}.csv`,csv([['N° bon','Date','Fournisseur','Exemplaires','Valeur HT (prix d\'achat)','Statut','Avoir HT','Date avoir','Réf. avoir','Écart'],...RR.map(r=>{const v=r2(r.lines.reduce((a,l)=>a+num(l.cost)*l.qty,0));return[r.no,fd(r.date),r.supplier,r.lines.reduce((a,l)=>a+l.qty,0),v,r.status,r.credit?.amount??'',r.credit?fd(r.credit.date):'',r.credit?.ref||'',r.credit?r2(r.credit.amount-v):'']})]));toast('Fichier exporté','ok');return}
+  if(kind==='depots'){const XX=db.settlements.filter(x=>x.date>=rg[0]&&x.date<rg[1]);if(!XX.length){toast('Aucun règlement de dépôt sur la période','err');return}
+    download(`reglements-depots-${tag}.csv`,csv([['Date','Déposant','Du','Au','Exemplaires','Ventes TTC','Commission %','Reversé'],...XX.map(x=>[fd(x.date),x.depositor,x.from?fd(x.from):'',fd(x.to),x.qty,x.ttc,x.pct??'',x.amount])]));toast('Fichier exporté','ok');return}
+  if(kind==='caisse'){const SS=db.sessions.filter(x=>x.openedAt>=rg[0]&&x.openedAt<rg[1]);if(!SS.length){toast('Aucune session de caisse sur la période','err');return}
+    download(`journal-caisse-${tag}.csv`,csv([['Ouverture','Clôture','Ouvert par','Fermé par','Fond ouverture','Ventes espèces','Apports','Sorties','Espèces attendues','Espèces comptées','Écart espèces',...PAYS.filter(p=>p!=='Espèces').flatMap(p=>[p+' (logiciel)',p+' (terminal / compté)','Écart '+p]),'Total ventes TTC','Fond laissé','Retiré (banque / coffre)','Commentaire','Détail entrées / sorties'],
+      ...SS.map(x=>{const T=sessionTotals(x),c=x.close||{};return[fdt(x.openedAt),x.closedAt?fdt(x.closedAt):'(ouverte)',x.openedBy||'',x.closedBy||'',x.openTotal,T.byPay['Espèces'],T.apports,T.sorties,T.expectedCash,c.cash??'',c.cash!=null?r2(c.cash-T.expectedCash):'',...PAYS.filter(p=>p!=='Espèces').flatMap(p=>{const v=c.check?.[p];return[T.byPay[p],v??'',v!=null&&v!==''?r2(v-T.byPay[p]):'']}),T.ttc,c.nextFloat??'',c.deposit??'',c.comment||'',(x.moves||[]).map(m=>`${m.type} ${dec(m.amount)} (${m.note||''})`).join(' | ')]})]));toast('Fichier exporté','ok');return}
+  if(kind==='valo'){const B=db.books.filter(b=>b.stock>0).sort((a,b)=>Number(a.depot)-Number(b.depot)||a.title.localeCompare(b.title));
+    const own=B.filter(b=>!b.depot).reduce((a,b)=>a+b.stock*num(b.cost),0);
+    download(`inventaire-valorise-${dkey(Date.now())}.csv`,csv([['ISBN','Titre','Auteur','Éditeur','Rayon','Fournisseur','Propriété','Stock','Prix achat HT','Valeur achat HT','Prix vente TTC','Valeur vente TTC'],
+      ...B.map(b=>[b.isbn,b.title,b.author,b.publisher,b.category,b.supplier,b.depot?'Dépôt':'Librairie',b.stock,b.cost===''||b.cost==null?'':num(b.cost),b.cost===''||b.cost==null?'':r2(b.stock*num(b.cost)),b.price,r2(b.stock*b.price)]),
+      [],['','TOTAL stock propre (hors dépôt) au prix d\'achat','','','','','','','',r2(own)]]));
+    if(B.some(b=>!b.depot&&(b.cost===''||b.cost==null)))toast('Attention : certains livres n\'ont pas de prix d\'achat — valeur incomplète','err')}
+  toast('Fichier exporté','ok')}
+
+/* ============ RÉGLAGES ============ */
+views.reglages=()=>{const s=S(),A=s.acc;
+  main.innerHTML=`<h1>Réglages</h1><div class="grid" style="max-width:900px">
+  <div class="card"><h2>La librairie</h2><div class="f2"><div><label>Nom (sur les tickets)</label><input data-k="shopName" value="${esc(s.shopName)}"></div><div><label>N° de TVA / entreprise</label><input data-k="vatNo" value="${esc(s.vatNo)}" placeholder="BE0…"></div>
+   <div class="full"><label>Adresse</label><textarea data-k="address" rows="2">${esc(s.address)}</textarea></div><div class="full"><label>Message en bas du ticket</label><input data-k="footer" value="${esc(s.footer)}"></div></div></div>
+  <div class="card"><h2>Ventes & stock</h2><div class="f3"><div><label>TVA par défaut (%)</label><input data-k="vat" type="number" value="${s.vat}"></div><div><label>Remise max. livres (%)</label><input data-k="maxDiscount" type="number" value="${s.maxDiscount}"></div><div><label>Seuil d'alerte stock</label><input data-k="lowStock" type="number" value="${s.lowStock}"></div>
+   <div><label>Office : retour possible après (mois)</label><input data-k="officeMin" type="number" value="${s.officeMin}"></div><div><label>Office : retour au plus tard (mois)</label><input data-k="officeMax" type="number" value="${s.officeMax}"></div><div></div>
+   <div class="full"><label>Tarifs réduits (un par ligne : nom = %)</label><textarea id="tarifs" rows="3">${esc((s.tarifs||[]).map(t=>t.name+' = '+t.pct).join('\n'))}</textarea></div>
+   <div class="full"><label>Rayons (séparés par des virgules)</label><input data-k="categories" value="${esc(s.categories.join(', '))}"></div></div>
+   <p class="muted small">La remise maximale sert d'alerte en caisse (prix unique du livre). Vérifiez la règle applicable à votre situation.</p></div>
+  <div class="card"><h2>Comptes comptables (PCMN)</h2><p class="muted small">Valeurs proposées par défaut — à valider avec votre comptable.</p><div class="f3">
+   <div><label>Code journal</label><input data-a="journal" value="${esc(A.journal)}"></div><div><label>Ventes 6 %</label><input data-a="sales6" value="${esc(A.sales6)}"></div><div><label>Ventes 21 %</label><input data-a="sales21" value="${esc(A.sales21)}"></div>
+   <div><label>Ventes 0 %</label><input data-a="sales0" value="${esc(A.sales0)}"></div><div><label>TVA due 6 %</label><input data-a="vat6" value="${esc(A.vat6)}"></div><div><label>TVA due 21 %</label><input data-a="vat21" value="${esc(A.vat21)}"></div>
+   ${PAYS.map(p=>`<div><label>${esc(p)}</label><input data-ap="${esc(p)}" value="${esc(A.pay[p]||'')}"></div>`).join('')}</div></div>
+  <div class="card"><h2>Sauvegarde et sécurité des données</h2>
+   <div class="check" style="max-width:560px;margin-bottom:14px"><span>Enregistrement</span><span id="stEng">${store==='IndexedDB'?'base du navigateur (IndexedDB), sur cet ordinateur':store==='mémoire'?'<b class="diffx">aucun — tout sera perdu</b>':'localStorage (capacité limitée)'}</span>
+    <span>Protégé contre le nettoyage automatique</span><span>${persisted?'oui':'non (le navigateur pourrait l\'effacer s\'il manque de place)'}</span><span>Espace utilisé</span><span id="stUse">…</span>
+    <span>Dernière sauvegarde</span><span>${LS.getItem('lp-lastbk')?fdt(+LS.getItem('lp-lastbk')):'jamais'}</span></div>
+   <h2 style="margin-top:6px">Sauvegarde automatique</h2>
+   ${hasFS?`<p>Choisissez un dossier (idéalement synchronisé : Dropbox, iCloud Drive, Google Drive, ou une clé USB). Le logiciel y écrit une copie <b>à l'ouverture et à la clôture de caisse, et toutes les 10 minutes</b> s'il y a eu des changements : un fichier par jour, plus « signet-sauvegarde-DERNIERE.json ».</p>
+    <div class="row"><button class="btn primary" id="pickDir">${backupDir?'Changer de dossier':'Choisir le dossier de sauvegarde'}</button>${backupDir?`<span>Dossier actuel : <b>${esc(backupDir.name)}</b></span><button class="btn" id="bkNow">Sauvegarder maintenant</button>`:''}</div>`
+   :`<p class="warn">Ce navigateur ne permet pas l'écriture automatique dans un dossier (c'est possible avec Chrome ou Edge). Une sauvegarde est téléchargée à chaque clôture de caisse.</p>`}
+   <label class="inline" style="margin-top:10px"><input type="checkbox" id="dlClose" ${S().dlOnClose!==false?'checked':''}> Sans dossier choisi : télécharger une sauvegarde à chaque clôture de caisse</label>
+   <h2 style="margin-top:18px">Sauvegarde manuelle</h2>
+   <div class="row"><button class="btn" id="bk">Télécharger une sauvegarde</button><button class="btn" id="rs">Restaurer une sauvegarde…</button><input type="file" id="rsf" accept=".json" hidden></div>
+   <p class="muted small" id="lastbk">Pour reprendre sur un autre ordinateur : copiez le fichier de sauvegarde, ouvrez le logiciel là-bas, puis « Restaurer ».</p></div>
+  <div class="card"><h2>Démo & remise à zéro</h2><div class="row"><button class="btn" id="demo">Charger des données d'exemple</button><button class="btn danger" id="wipe">Tout effacer…</button></div></div></div>`;
+  $$('[data-k]').forEach(i=>i.onchange=()=>{const k=i.dataset.k;s[k]=k==='categories'?i.value.split(',').map(x=>x.trim()).filter(Boolean):['vat','maxDiscount','lowStock','officeMin','officeMax'].includes(k)?num(i.value):i.value;save();toast('Enregistré','ok')});
+  $('#tarifs').onchange=e=>{s.tarifs=e.target.value.split('\n').map(l=>l.split('=')).filter(x=>x[0].trim()).map(([n,v])=>({name:n.trim(),pct:num(v)}));save();toast('Tarifs enregistrés','ok')};
+  $$('[data-a]').forEach(i=>i.onchange=()=>{A[i.dataset.a]=i.value.trim();save();toast('Enregistré','ok')});
+  $$('[data-ap]').forEach(i=>i.onchange=()=>{A.pay[i.dataset.ap]=i.value.trim();save();toast('Enregistré','ok')});
+  $('#bk').onclick=()=>{downloadBackup();toast('Sauvegarde téléchargée','ok')};
+  $('#pickDir')?.addEventListener('click',pickBackupDir);
+  $('#bkNow')?.addEventListener('click',async()=>{if(await autoBackup('manuelle',true))toast('Sauvegarde enregistrée dans « '+backupDir.name+' »','ok');else toast('Autorisation refusée par le navigateur','err')});
+  $('#dlClose').onchange=e=>{S().dlOnClose=e.target.checked;save()};
+  navigator.storage?.estimate?.().then(e=>{const u=$('#stUse');if(u)u.textContent=`${(e.usage/1048576).toFixed(1).replace('.',',')} Mo sur ${Math.round(e.quota/1048576).toLocaleString('fr-BE')} Mo disponibles`}).catch(()=>{$('#stUse').textContent='inconnu'});
+  $('#rs').onclick=()=>$('#rsf').click();
+  $('#rsf').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d.books)throw new Error('fichier non reconnu');
+    confirmBox(`Remplacer toutes les données actuelles par cette sauvegarde (${d.books.length} livres, ${d.sales?.length||0} ventes) ?`,()=>{db=migrate(d);save();toast('Sauvegarde restaurée','ok');go('stock')},'Restaurer')}catch(x){toast('Fichier invalide : '+x.message,'err')}};
+  $('#demo').onclick=()=>confirmBox('Ajouter une vingtaine de livres et un mois de ventes fictives pour essayer le logiciel ?',loadDemo,'Charger');
+  $('#wipe').onclick=()=>{const d=modal('Tout effacer',`<p>Cela supprime <b>définitivement</b> le stock, les ventes et les réservations de ce navigateur. Téléchargez d'abord une sauvegarde.</p><label>Tapez EFFACER pour confirmer</label><input id="wc">`,
+    [{label:'Annuler'},{label:'Tout effacer',cls:'primary',onClick:()=>{if($('#wc',d).value.trim()!=='EFFACER'){toast('Tapez EFFACER','err');return false}const st=db.settings;db=migrate({settings:st});save();toast('Données effacées');go('caisse')}}])}};
+
+/* ============ Données d'exemple ============ */
+function fakeIsbn(n){const b='97929999'+String(n).padStart(4,'0');let s=0;for(let k=0;k<12;k++)s+=(+b[k])*(k%2?3:1);return b+((10-s%10)%10)}
+function loadDemo(){
+  const T=[['Le Misanthrope','Molière','Folio Théâtre','Théâtre',6.5],['En attendant Godot','Samuel Beckett','Éditions de Minuit','Théâtre',9.5],['La Cerisaie','Anton Tchekhov','Actes Sud-Papiers','Théâtre',12],['Hamlet','William Shakespeare','Folio Théâtre','Théâtre',7.9],
+   ['Phèdre','Jean Racine','Livre de Poche','Théâtre',4.5],['La Mouette','Anton Tchekhov','Actes Sud-Papiers','Théâtre',12],['Les Bonnes','Jean Genet','Folio Théâtre','Théâtre',6.9],['Ubu roi','Alfred Jarry','Folio Théâtre','Théâtre',5.9],
+   ['Le Jeu de l\'amour et du hasard','Marivaux','Livre de Poche','Théâtre',3.9],['Pièces belges contemporaines (anthologie)','Collectif','Lansman','Théâtre',16],['Monologues pour la scène','Collectif','Lansman','Théâtre',14],
+   ['Le Paradoxe sur le comédien','Denis Diderot','Folio','Essais',5.5],['L\'Espace vide','Peter Brook','Points','Essais',8.9],['Journal d\'un metteur en scène (exemple)','Collectif','Actes Sud','Essais',22],
+   ['Alcools','Guillaume Apollinaire','Poésie/Gallimard','Poésie',6.9],['Les Fleurs du mal','Charles Baudelaire','Livre de Poche','Poésie',4.9],['Le Petit Prince','Antoine de Saint-Exupéry','Folio Junior','Jeunesse',7.5],
+   ['Mon premier théâtre (exemple)','Collectif','Lansman','Jeunesse',9],['Revue Alternatives théâtrales n°1 (exemple)','Collectif','Alternatives théâtrales','Revues',15],['Carnet de notes du Public','—','—','Papeterie',8]];
+  const sup={'Lansman':'Lansman (dépôt)','Actes Sud-Papiers':'Interforum Benelux','Actes Sud':'Interforum Benelux','Éditions de Minuit':'Dilibel'};
+  const created=[];T.forEach((t,i)=>{const isbn=fakeIsbn(i+1);if(byCode(isbn))return;const p=t[4];
+    const b={id:uid(),created:Date.now()-i*1000,isbn,title:t[0],author:t[1],publisher:t[2],year:'',category:t[3],location:'',price:p,cost:r2(p/1.06*(t[2]==='Lansman'?0.6:0.65)),vat:t[3]==='Papeterie'?21:6,stock:0,min:null,supplier:sup[t[2]]||'Dilibel',depot:t[2]==='Lansman',show:i===2||i===5?'La Cerisaie (exemple)':'',cover:'',notes:'Fiche d\'exemple'};
+    db.books.push(b);move(b.id,2+Math.floor(Math.random()*8),'Stock initial');created.push(b)});
+  const now=Date.now();for(let d=30;d>=1;d--){const n=Math.floor(Math.random()*7)+(new Date(now-d*864e5).getDay()%6===0?4:0);for(let k=0;k<n;k++){
+    const lines=[];const m=1+Math.floor(Math.random()*2.2);for(let j=0;j<m;j++){const b=created[Math.floor(Math.random()*created.length)];if(!b)continue;lines.push({bookId:b.id,title:b.title,isbn:b.isbn,qty:1,price:b.price,disc:0,vat:b.vat,cost:b.cost,depot:b.depot,supplier:b.supplier,total:b.price})}
+    if(!lines.length)continue;const date=now-d*864e5+(18+Math.random()*4)*36e5-12*36e5;
+    const s={id:uid(),no:db.seq++,date,type:'vente',pay:PAYS[Math.random()<.45?0:Math.random()<.8?1:2],total:r2(lines.reduce((a,l)=>a+l.total,0)),lines};
+    db.sales.push(s);lines.forEach(l=>{const b=byId(l.bookId);b.stock+=0})}}
+  db.sales.sort((a,b)=>a.date-b.date);
+  db.orders.push({id:uid(),date:now-3*864e5,client:'Mme Exemple',phone:'0470 00 00 00',email:'',isbn:fakeIsbn(3),title:'La Cerisaie — Anton Tchekhov',qty:1,status:'Commandé',notes:'Exemple',paid:false});
+  save();toast('Données d\'exemple chargées','ok');go('stock')}
+
+boot().then(()=>{if(DEMO)demoSetup();go('caisse');if(DEMO)demoWelcome()});
+function demoSetup(){
+  if(!db.books.length){Object.assign(db.settings,{shopName:'Librairie d\'essai',address:'Rue de l\'Exemple 1\n1000 Bruxelles',vatNo:'BE0000.000.000'});
+    loadDemo();const se={id:uid(),no:1,openedAt:Date.now(),openCounts:{50:1,20:2,10:3,5:2,2:5,1:10,0.5:10},openTotal:145,openedBy:'Essai',event:'La Cerisaie (exemple)',moves:[]};
+    db.sessions.push(se);db.session=se.id;save()}
+  const b=document.createElement('div');b.className='demobar';
+  b.innerHTML=`<b>Signet — version d'essai.</b> Données fictives, enregistrées seulement dans votre navigateur. <a href="#" id="dHelp">Que tester ?</a> · <a href="#" id="dReset">Recommencer à zéro</a>`;
+  document.body.prepend(b);document.body.classList.add('demo');
+  $('#dHelp').onclick=e=>{e.preventDefault();demoWelcome(true)};
+  $('#dReset').onclick=e=>{e.preventDefault();confirmBox('Effacer vos essais et repartir des données d\'exemple ?',async()=>{db=migrate({});save();await new Promise(r=>setTimeout(r,150));LS.removeItem('signet-demo-seen');location.reload()},'Recommencer')}}
+function demoWelcome(force){if(!force&&LS.getItem('signet-demo-seen'))return;LS.setItem('signet-demo-seen','1');
+  const codes=db.books.slice(0,4).map(b=>`<tr><td><code>${b.isbn}</code></td><td>${esc(b.title)}</td></tr>`).join('');
+  modal('Bienvenue dans Signet',`<p style="font:italic 18px var(--serif)">Un logiciel de caisse et de stock pensé pour les librairies, et en particulier pour les librairies de théâtre et de lieux culturels.</p>
+   <p>Cette version d'essai contient une vingtaine de livres et un mois de ventes fictives. La caisse est déjà ouverte. Rien n'est envoyé nulle part : tout reste dans votre navigateur.</p>
+   <h2>À essayer</h2><ol style="line-height:1.7;padding-left:20px">
+    <li><b>Une vente</b> : dans « Caisse », tapez un titre (ex. <i>cerisaie</i>) ou un code ci-dessous puis Entrée, choisissez le paiement, encaissez.</li>
+    <li><b>Le mode rush</b> (★ dans le menu) : touchez une tuile, puis <span class="kbd">B</span> pour Bancontact ou <span class="kbd">E</span> pour espèces.</li>
+    <li><b>Une clôture de caisse</b> : « Caisse du jour » → Clôturer. Comptez des billets fictifs et regardez l'écart.</li>
+    <li><b>Un dépôt, un retour fournisseur, un export comptable</b> : onglets Dépôts, Retours, Comptabilité.</li></ol>
+   <table class="small" style="margin-top:6px"><tr><th>Code-barres d'essai</th><th>Livre</th></tr>${codes}</table>
+   <p class="muted small" style="margin-top:12px">Une douchette USB fonctionne directement ; sur téléphone ou tablette, le bouton « Caméra » lit les codes-barres. Vos remarques sont les bienvenues !</p>`,
+   [{label:'Commencer',cls:'primary'}])}
+</script>
+</body>
+</html>

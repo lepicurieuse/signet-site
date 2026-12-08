@@ -26,6 +26,10 @@ img{max-width:100%}
 .haut nav a{text-decoration:none;color:var(--indigo);padding:0 10px;border-left:1px solid var(--indigo)}
 .haut nav a:first-child{border-left:0}
 .haut nav a:hover{color:var(--orange)}
+.droite{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.acces{background:var(--indigo);color:#fff;text-decoration:none;padding:9px 16px;border-radius:999px;font-weight:600}
+.acces:hover{background:var(--orange)}
+.deux .lien{font:15px var(--sans);color:var(--indigo);margin-left:14px}
 
 /* ouverture */
 .ouverture{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:40px;align-items:end;max-width:1180px;margin:0 auto;padding:60px 40px 0}
@@ -93,13 +97,17 @@ ul.tirets li::before{content:"—";position:absolute;left:0;color:var(--orange)}
     <svg viewBox="0 0 22 38" aria-hidden="true"><path d="M0 0h22v38l-11-9L0 38z" fill="#e0603a"/></svg>
     <span><b>Signet</b><small>caisse &amp; stock pour librairies</small></span>
   </a>
-  <nav><a href="#logiciel">Le logiciel</a><a href="essai/">L'essai</a><a href="#nous">Qui sommes-nous</a><a href="#ecrire">Écrire</a></nav>
+  <div class="droite">
+    <nav><a href="#logiciel">Le logiciel</a><a href="essai/">L'essai</a><a href="#nous">Qui sommes-nous</a><a href="#ecrire">Écrire</a></nav>
+    <a class="acces" href="app/">Accéder à Signet →</a>
+  </div>
 </header>
 
 <div class="ouverture">
   <div>
     <h1>La caisse de la librairie, <em>sans</em> faire la file.</h1>
     <p>Signet est un logiciel de caisse et de stock écrit à Bruxelles, d'abord pour la librairie du Théâtre Le Public. On scanne le livre, on encaisse, et le soir la caisse est comptée.</p>
+    <p class="deux"><a class="bouton" href="app/">Accéder à Signet</a> <a class="lien" href="essai/">ou l'essayer avec des livres d'exemple</a></p>
   </div>
   <!-- une étagère : quelques dos de livres et un signet qui dépasse -->
   <svg class="etagere" viewBox="0 0 520 260" role="img" aria-label="Une étagère de livres, avec un ruban de signet qui dépasse d'un volume">
@@ -178,6 +186,11 @@ ul.tirets li::before{content:"—";position:absolute;left:0;color:var(--orange)}
   <p>La version d'essai s'ouvre dans le navigateur, sans rien installer. Elle contient une petite librairie imaginaire : une vingtaine de livres et un mois de ventes. On peut tout essayer sans rien abîmer, un lien en haut de page remet tout à zéro.</p>
   <p><a class="bouton" href="essai/">Ouvrir la version d'essai</a></p>
   <p class="petit">Elle fonctionne mieux dans Chrome ou Edge, sur un ordinateur.</p>
+
+  <h2 style="font-size:30px;margin-top:50px">Et pour de vrai</h2>
+  <p>Quand vous êtes prêts, le logiciel complet s'ouvre de la même façon, vide, prêt à recevoir vos livres. Dans les réglages, vous indiquez le nom de la librairie, son adresse et votre numéro de TVA.</p>
+  <p>Vos ventes sont enregistrées dans le navigateur de l'ordinateur de la caisse, pas chez nous. Utilisez donc toujours le même ordinateur et le même navigateur, et choisissez dès le premier jour un dossier de sauvegarde : Signet y dépose une copie de tout, plusieurs fois par jour.</p>
+  <p><a class="bouton" href="app/">Accéder à Signet</a></p>
 </section>
 
 <section id="nous">
